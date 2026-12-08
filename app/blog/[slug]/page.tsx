@@ -121,7 +121,8 @@ export async function generateMetadata(
   const post = POSTS[slug]
   if (!post) return {}
   return {
-    title: `${post.title} | SIL Blog`,
+    // Post titles end with a period; drop it before the template appends the suffix.
+    title: post.title.replace(/\.$/, ''),
     description: post.excerpt,
     alternates: { canonical: `https://silsolucionesindustriales.com/blog/${slug}` },
     openGraph: {

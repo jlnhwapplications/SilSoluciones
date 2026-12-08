@@ -76,33 +76,6 @@ export function ModalShell({ open, onClose, children, label }: ModalShellProps) 
   )
 }
 
-function DurationChip({ duration }: { duration: string }) {
-  return (
-    <span className="flex items-center gap-1.5">
-      <svg
-        width="13"
-        height="13"
-        viewBox="0 0 13 13"
-        fill="none"
-        aria-hidden="true"
-        style={{ color: 'rgba(255,255,255,0.45)', flexShrink: 0 }}
-      >
-        <circle cx="6.5" cy="6.5" r="5.5" stroke="currentColor" strokeWidth="1.25" />
-        <path d="M6.5 3.5v3l2 1.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
-      </svg>
-      <span
-        style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: '11px',
-          color: 'rgba(255,255,255,0.45)',
-        }}
-      >
-        Duración: <span style={{ color: 'var(--yellow)', fontWeight: 500 }}>{duration}</span>
-      </span>
-    </span>
-  )
-}
-
 // ── Service Modal ─────────────────────────────────────────────────────────────
 
 function renderModalTitle(title: string) {
@@ -223,7 +196,6 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
                 >
                   ENTREGABLES
                 </span>
-                {!timeline && service.duration && <DurationChip duration={service.duration} />}
               </div>
               <ul className="flex flex-wrap gap-2">
                 {service.deliverables.map((d) => (
@@ -262,7 +234,6 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
               >
                 RUTA DE IMPLEMENTACIÓN
               </span>
-              {service.duration && <DurationChip duration={service.duration} />}
             </div>
 
             {/* ── Desktop stepper (sm+) ── */}

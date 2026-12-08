@@ -5,7 +5,7 @@ import WhatsAppFAB from '@/src/components/layout/WhatsAppFAB'
 import { services } from '@/src/lib/services-data'
 
 export const metadata: Metadata = {
-  title: 'Servicios de Consultoría Logística e Industrial | SIL',
+  title: 'Servicios de Consultoría Logística e Industrial',
   description: 'Control de stock, diseño de depósitos, KPI, procesos operativos, planificación logística, 5S y patentamiento de modelos de utilidad para PyMEs argentinas.',
   alternates: { canonical: 'https://silsolucionesindustriales.com/servicios' },
   openGraph: {

@@ -57,7 +57,6 @@ export interface Service {
   bullets: string[]
   deliverables: string[]
   metric?: ServiceMetric
-  duration?: string
   slug: ServiceId
   timeline?: TimelineStep[]
 }
