@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import Navbar from '@/src/components/layout/Navbar'
 import Footer from '@/src/components/layout/Footer'
 import WhatsAppFAB from '@/src/components/layout/WhatsAppFAB'
@@ -78,13 +79,13 @@ export default async function ServicePage(
                 marginBottom: '24px',
               }}
             >
-              <a
+              <Link
                 href="/servicios"
                 style={{ color: 'rgba(255,255,255,0.5)', textDecoration: 'none' }}
                 aria-label="Volver a servicios"
               >
                 Servicios
-              </a>
+              </Link>
               <span aria-hidden="true">/</span>
               <span style={{ color: 'var(--yellow)' }}>{service.eyebrow}</span>
             </div>
@@ -279,6 +280,7 @@ export default async function ServicePage(
                   <a
                     key={s.slug}
                     href={`/servicios/${s.slug}`}
+                    className="related-service"
                     style={{
                       display: 'flex',
                       alignItems: 'center',
@@ -286,19 +288,8 @@ export default async function ServicePage(
                       padding: '14px 18px',
                       background: '#fff',
                       borderRadius: '12px',
-                      border: '1px solid var(--line)',
                       textDecoration: 'none',
                       transition: 'all 0.25s var(--ease)',
-                    }}
-                    onMouseEnter={(e) => {
-                      const el = e.currentTarget
-                      el.style.borderColor = 'var(--petrol)'
-                      el.style.transform = 'translateY(-2px)'
-                    }}
-                    onMouseLeave={(e) => {
-                      const el = e.currentTarget
-                      el.style.borderColor = 'var(--line)'
-                      el.style.transform = 'translateY(0)'
                     }}
                   >
                     <span

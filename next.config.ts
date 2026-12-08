@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   // Image optimization — domínios remotos si se agregan en el futuro
   images: {
     formats: ['image/avif', 'image/webp'],
+    // Next 16 only allows [75] by default — 90 is used by the founder photo in About.tsx
+    qualities: [75, 90],
     remotePatterns: [
       // Agregar dominios de imágenes externas cuando sean necesarios
       // { protocol: 'https', hostname: 'example.com' }
@@ -29,10 +31,15 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: '/llms.txt',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
+      },
     ]
   },
 
-  // Redirects — www → non-www (configura en Vercel también)
+  // Redirects — www → non-www + slugs del sitio WordPress anterior.
+  // /wp-content/* NO se redirige a propósito: debe devolver 404.
   async redirects() {
     return [
       {
@@ -41,6 +48,16 @@ const nextConfig: NextConfig = {
         destination: 'https://silsolucionesindustriales.com/:path*',
         permanent: true,
       },
+      { source: '/about', destination: '/acerca-de', permanent: true },
+      { source: '/about/', destination: '/acerca-de', permanent: true },
+      { source: '/services', destination: '/servicios', permanent: true },
+      { source: '/services/', destination: '/servicios', permanent: true },
+      { source: '/contact', destination: '/contacto', permanent: true },
+      { source: '/contact/', destination: '/contacto', permanent: true },
+      { source: '/wp-admin/:path*', destination: '/', permanent: true },
+      { source: '/wp-login.php', destination: '/', permanent: true },
+      { source: '/feed', destination: '/blog', permanent: true },
+      { source: '/feed/', destination: '/blog', permanent: true },
     ]
   },
 }

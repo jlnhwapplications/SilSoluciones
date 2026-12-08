@@ -93,6 +93,7 @@ export default function ServiciosPage() {
                 <a
                   key={service.slug}
                   href={`/servicios/${service.slug}`}
+                  className={i < services.length - 1 ? 'service-row service-row--divider' : 'service-row'}
                   style={{
                     display: 'grid',
                     gridTemplateColumns: '80px 1fr auto',
@@ -100,22 +101,8 @@ export default function ServiciosPage() {
                     gap: '24px',
                     padding: '28px 24px',
                     borderRadius: '16px',
-                    border: '1px solid transparent',
                     textDecoration: 'none',
                     transition: 'all 0.25s var(--ease)',
-                    borderBottom: i < services.length - 1 ? '1px solid var(--line)' : 'none',
-                  }}
-                  onMouseEnter={(e) => {
-                    const el = e.currentTarget as HTMLAnchorElement
-                    el.style.background = 'var(--light)'
-                    el.style.borderColor = 'var(--line)'
-                    el.style.borderBottom = '1px solid var(--line)'
-                  }}
-                  onMouseLeave={(e) => {
-                    const el = e.currentTarget as HTMLAnchorElement
-                    el.style.background = 'transparent'
-                    el.style.borderColor = 'transparent'
-                    el.style.borderBottom = i < services.length - 1 ? '1px solid var(--line)' : 'none'
                   }}
                 >
                   <span

@@ -65,7 +65,7 @@ export default function Footer() {
               marginBottom: '24px',
             }}
           >
-            "Tu operación creció. Tus procesos no."
+            &quot;Tu operación creció. Tus procesos no.&quot;
           </p>
 
           {/* Social links */}

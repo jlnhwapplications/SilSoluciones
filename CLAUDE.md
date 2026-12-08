@@ -49,7 +49,7 @@ src/
     robots.ts             
   components/
     layout/               ← Navbar, Footer, WhatsAppFAB
-    sections/             ← Hero, Services, Problems, About, HowWeWork, Stats, CTABand, BlogPreview
+    sections/             ← Hero, Services, Problems, About, HowWeWork, CTABand, BlogPreview
     ui/                   ← Modal, Toast
   lib/
     motion.ts             ← Framer Motion variants (fadeInUp, stagger, etc.)
@@ -76,14 +76,14 @@ NEXT_PUBLIC_SITE_URL=https://silsolucionesindustriales.com
 3. `src/app/layout.tsx` (fonts, metadata, JSON-LD schema)
 4. `components/ui/Toast.tsx` + `components/ui/Modal.tsx`
 5. `components/layout/Navbar.tsx` + `Footer.tsx` + `WhatsAppFAB.tsx`
-6. All `components/sections/` in order: Hero → Services → Problems → About → HowWeWork → Stats → CTABand → BlogPreview
+6. All `components/sections/` in order: Hero → Services → Problems → About → HowWeWork → CTABand → BlogPreview
 7. `src/app/page.tsx` (assembles all sections)
 8. `src/app/api/contact/route.ts`
 9. All other pages
 10. `sitemap.ts` + `robots.ts` + `public/llms.txt`
 
 ## Design source
-Primary design: `Homepage.html` (Claude Design handoff in project root).
+Primary design: `design/Homepage.html` (Claude Design handoff; gitignored, local only).
 Recreate pixel-perfectly. Every CSS value in that file is intentional — no approximations.
 
 ## Business data

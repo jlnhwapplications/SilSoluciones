@@ -127,9 +127,9 @@ export default function Navbar() {
           </nav>
 
           {/* CTA */}
-          <a href="/#contacto" className="btn btn-primary btn-sm flex-none">
+          <Link href="/#contacto" className="btn btn-primary btn-sm flex-none">
             Diagnóstico gratis
-          </a>
+          </Link>
         </div>
 
         {/* ── Mobile top bar ── */}
@@ -242,13 +242,13 @@ export default function Navbar() {
               ))}
             </nav>
             <div className="p-4 border-t border-white/8">
-              <a
+              <Link
                 href="/#contacto"
                 onClick={() => setMenuOpen(false)}
                 className="btn btn-primary w-full justify-center"
               >
                 Diagnóstico gratis
-              </a>
+              </Link>
             </div>
           </div>
         </>

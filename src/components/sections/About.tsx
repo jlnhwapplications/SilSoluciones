@@ -1,9 +1,8 @@
 'use client'
 
+import Image from 'next/image'
 import { motion, useReducedMotion } from 'framer-motion'
 import { fadeUp, fadeLeft, staggerContainer, viewport } from '@/src/lib/motion'
-
-const HEX_PATTERN = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'><g fill='none' stroke='%23ffffff' stroke-width='1'><path d='M30 0 L60 30 L30 60 L0 30 Z'/></g></svg>")`
 
 const DIFF_CARDS = [
   {
@@ -151,16 +150,41 @@ export default function About() {
               boxShadow: '0 24px 60px rgba(10,20,25,0.18)',
             }}
           >
-            {/* Diamond pattern overlay */}
+            {/* Founder photo */}
+            <Image
+              src="/images/martin-gonzalez.jpg"
+              alt="Martín González Ragolía, Ingeniero Industrial y fundador de SIL"
+              fill
+              sizes="(max-width: 1024px) 100vw, 45vw"
+              className="object-cover"
+              quality={90}
+            />
+
+            {/* Scrims — keep badge + nameplate legible over the photo */}
             <div
               aria-hidden="true"
               style={{
                 position: 'absolute',
-                inset: 0,
-                backgroundImage: HEX_PATTERN,
-                backgroundSize: '60px 60px',
-                opacity: 0.06,
+                top: 0,
+                left: 0,
+                right: 0,
+                height: '30%',
+                background: 'linear-gradient(to bottom, rgba(10,20,25,0.75), transparent)',
                 pointerEvents: 'none',
+                zIndex: 1,
+              }}
+            />
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                height: '45%',
+                background: 'linear-gradient(to top, rgba(10,20,25,0.92) 20%, transparent)',
+                pointerEvents: 'none',
+                zIndex: 1,
               }}
             />
 
@@ -195,60 +219,6 @@ export default function About() {
                 ●
               </span>
               DISPONIBLE · 2 CUPOS
-            </div>
-
-            {/* Center placeholder */}
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '12px',
-                zIndex: 1,
-              }}
-            >
-              {/* Camera icon */}
-              <svg
-                width="32"
-                height="32"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="rgba(255,255,255,0.3)"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                <circle cx="12" cy="13" r="4" />
-              </svg>
-              <span
-                style={{
-                  fontFamily: 'var(--font-jetbrains)',
-                  fontSize: '11px',
-                  color: 'rgba(255,255,255,0.4)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.08em',
-                  textAlign: 'center',
-                  lineHeight: 1.5,
-                }}
-              >
-                FOTO DE PERFIL · MARTÍN GONZÁLEZ RAGOLÍA
-              </span>
-              <span
-                style={{
-                  fontFamily: 'var(--font-jetbrains)',
-                  fontSize: '10px',
-                  color: 'rgba(255,255,255,0.25)',
-                  letterSpacing: '0.06em',
-                }}
-              >
-                RATIO 4:5 · 1280×1500
-              </span>
-              {/* TODO: Replace with <Image> pointing to /images/martin-gonzalez.jpg — ratio 4:5, 1280×1500px */}
             </div>
 
             {/* Bottom nameplate */}

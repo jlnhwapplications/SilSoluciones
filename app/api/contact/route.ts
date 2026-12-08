@@ -1,11 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
-import type { ContactFormData } from '@/src/types'
+import type { ContactFormData, ContactSubmission } from '@/src/types'
 
-const resend = new Resend(process.env.RESEND_API_KEY)
+// TODO: IP-based rate limiting is NOT implemented. It needs shared state (Redis /
+// Upstash / a DB table) — an in-memory Map would reset on every Node process
+// restart and wouldn't be shared across instances. Current protection is the
+// honeypot + timing check + length caps below.
 
-const TO_EMAIL = 'contacto@silsolucionesindustriales.com'
-const FROM_EMAIL = 'onboarding@resend.dev' // swap to a verified domain once DNS is set
+const MIN_FILL_MS = 3000
+const MAX_MESSAGE_LENGTH = 2000
+const MAX_FIELD_LENGTH = 200
+const SINGLE_LINE_FIELDS = ['name', 'company', 'email', 'phone', 'topic'] as const
+
+const GENERIC_ERROR = 'No pudimos enviar el mensaje. Intentá de nuevo en unos minutos.'
+
+/** Fake success returned to suspected bots — never reveal the rejection. */
+const silentlyAccept = () => NextResponse.json({ ok: true }, { status: 200 })
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+/** Strip CR/LF from single-line fields (prevents header-style injection). */
+function oneLine(value: string): string {
+  return value.replace(/[\r\n]+/g, ' ').trim()
+}
 
 function buildHtml(data: ContactFormData): string {
   const rows = [
@@ -25,7 +49,7 @@ function buildHtml(data: ContactFormData): string {
       ([label, value]) => `
         <tr>
           <td style="padding:10px 16px;background:#f1f6f4;font-weight:600;font-family:sans-serif;font-size:13px;color:#102028;white-space:nowrap;vertical-align:top;border-bottom:1px solid #e0eae5;">${label}</td>
-          <td style="padding:10px 16px;font-family:sans-serif;font-size:13px;color:#102028;border-bottom:1px solid #e0eae5;">${value}</td>
+          <td style="padding:10px 16px;font-family:sans-serif;font-size:13px;color:#102028;border-bottom:1px solid #e0eae5;white-space:pre-wrap;">${escapeHtml(value)}</td>
         </tr>`
     )
     .join('')
@@ -70,11 +94,11 @@ function buildText(data: ContactFormData): string {
   return [
     'NUEVO CONTACTO — SIL',
     '--------------------',
-    `Nombre:  ${data.name}`,
-    `Empresa: ${data.company}`,
-    `Email:   ${data.email}`,
-    data.phone ? `Tel:     ${data.phone}` : null,
-    data.topic ? `Tema:    ${data.topic}` : null,
+    `Nombre:  ${oneLine(data.name)}`,
+    `Empresa: ${oneLine(data.company)}`,
+    `Email:   ${oneLine(data.email)}`,
+    data.phone ? `Tel:     ${oneLine(data.phone)}` : null,
+    data.topic ? `Tema:    ${oneLine(data.topic)}` : null,
     '',
     data.message,
   ]
@@ -93,6 +117,14 @@ function validate(body: unknown): body is ContactFormData {
   )
 }
 
+/** Returns true when any field exceeds its hard cap. */
+function exceedsLengthCaps(b: Record<string, unknown>): boolean {
+  if (typeof b.message === 'string' && b.message.length > MAX_MESSAGE_LENGTH) return true
+  return SINGLE_LINE_FIELDS.some(
+    (key) => typeof b[key] === 'string' && (b[key] as string).length > MAX_FIELD_LENGTH
+  )
+}
+
 export async function POST(req: NextRequest) {
   let body: unknown
   try {
@@ -101,32 +133,83 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Cuerpo de solicitud inválido.' }, { status: 400 })
   }
 
-  if (!validate(body)) {
+  if (!body || typeof body !== 'object') {
+    return NextResponse.json({ error: 'Cuerpo de solicitud inválido.' }, { status: 400 })
+  }
+  const raw = body as Record<string, unknown> & Pick<ContactSubmission, 'website' | 'renderedAt'>
+
+  // ── Anti-spam 1: honeypot ──
+  if (typeof raw.website === 'string' && raw.website.length > 0) {
+    return silentlyAccept()
+  }
+
+  // ── Anti-spam 2: timing check ──
+  // renderedAt comes from the browser clock. A negative delta means the client
+  // clock runs ahead of the server's: let it through rather than silently
+  // dropping a real lead.
+  if (typeof raw.renderedAt !== 'number' || !Number.isFinite(raw.renderedAt)) {
+    return silentlyAccept()
+  }
+  const elapsed = Date.now() - raw.renderedAt
+  if (elapsed >= 0 && elapsed < MIN_FILL_MS) {
+    return silentlyAccept()
+  }
+  if (elapsed < 0) {
+    console.warn(`[contact/route] renderedAt is ${-elapsed}ms in the future (client clock skew) — accepted`)
+  }
+
+  // ── Anti-spam 3: length caps ──
+  if (exceedsLengthCaps(raw)) {
+    return NextResponse.json(
+      { error: 'Uno de los campos supera la longitud máxima permitida.' },
+      { status: 422 }
+    )
+  }
+
+  if (!validate(raw)) {
     return NextResponse.json(
       { error: 'Faltan campos requeridos o el formato es inválido.' },
       { status: 422 }
     )
   }
 
-  const data = body as ContactFormData
+  const data: ContactFormData = raw
+
+  // Read config at request time so a missing var never breaks the build.
+  const apiKey = process.env.RESEND_API_KEY
+  const toEmail = process.env.CONTACT_TO_EMAIL
+  const fromEmail = process.env.CONTACT_FROM_EMAIL
+  const missing = [
+    !apiKey && 'RESEND_API_KEY',
+    !toEmail && 'CONTACT_TO_EMAIL',
+    !fromEmail && 'CONTACT_FROM_EMAIL',
+  ].filter(Boolean)
+  if (!apiKey || !toEmail || !fromEmail) {
+    console.error(`[contact/route] Missing env var(s): ${missing.join(', ')}`)
+    return NextResponse.json({ error: GENERIC_ERROR }, { status: 500 })
+  }
 
   try {
-    await resend.emails.send({
-      from: FROM_EMAIL,
-      to: TO_EMAIL,
-      replyTo: data.email,
-      subject: `Nuevo contacto de ${data.name} — ${data.company}`,
+    const resend = new Resend(apiKey)
+    const { error } = await resend.emails.send({
+      from: fromEmail,
+      to: toEmail,
+      replyTo: oneLine(data.email),
+      subject: `Nuevo contacto de ${oneLine(data.name)} — ${oneLine(data.company)}`,
       html: buildHtml(data),
       text: buildText(data),
     })
 
+    // Resend returns API errors instead of throwing them.
+    if (error) {
+      console.error('[contact/route] Resend API error:', error)
+      return NextResponse.json({ error: GENERIC_ERROR }, { status: 500 })
+    }
+
     return NextResponse.json({ ok: true }, { status: 200 })
   } catch (err) {
     console.error('[contact/route] Resend error:', err)
-    return NextResponse.json(
-      { error: 'No pudimos enviar el mensaje. Intentá de nuevo en unos minutos.' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: GENERIC_ERROR }, { status: 500 })
   }
 }
 
