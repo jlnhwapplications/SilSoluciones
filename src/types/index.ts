@@ -32,17 +32,34 @@ export interface TimelineStep {
   bullets: [string, string, string]
 }
 
+/** Stable identifier for each service. Also used as the URL slug. */
+export type ServiceId =
+  | 'control-stock'
+  | 'diseno-depositos'
+  | 'kpi-indicadores'
+  | 'estructuras-procesos'
+  | 'planificacion-logistica'
+  | 'implementacion-5s'
+  | 'patentamiento'
+
+export interface ServiceMetric {
+  value: string
+  label: string
+}
+
 export interface Service {
-  id: string
+  id: ServiceId
   number: string
   title: string
   description: string
   eyebrow: string
   lead: string
   bullets: string[]
-  duration: string
-  slug: string
-  timeline: TimelineStep[]
+  deliverables: string[]
+  metric?: ServiceMetric
+  duration?: string
+  slug: ServiceId
+  timeline?: TimelineStep[]
 }
 
 export interface BlogPost {

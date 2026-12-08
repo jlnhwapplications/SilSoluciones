@@ -5,17 +5,10 @@ import Navbar from '@/src/components/layout/Navbar'
 import Footer from '@/src/components/layout/Footer'
 import WhatsAppFAB from '@/src/components/layout/WhatsAppFAB'
 import { ToastContainer, useToast } from '@/src/components/ui/Toast'
+import { services } from '@/src/lib/services-data'
 import type { ContactFormData, ContactSubmission } from '@/src/types'
 
-const TOPICS = [
-  'Gestión de Inventarios',
-  'Logística Interna',
-  'Metodología 5S',
-  'KPIs y Tableros',
-  'Mejora de Procesos',
-  'Capacitación In-Company',
-  'Otro',
-]
+const TOPICS = [...services.map((s) => s.title), 'Otro']
 
 const WA_URL =
   'https://wa.me/543364688954?text=' +
@@ -55,7 +48,7 @@ const labelStyle: React.CSSProperties = {
   fontWeight: 600,
   fontSize: '13px',
   color: 'var(--dark)',
-  marginBottom: '6px',
+  marginBottom: '4px',
 }
 
 export default function ContactoPage() {
@@ -120,8 +113,8 @@ export default function ContactoPage() {
           style={{
             background: 'linear-gradient(180deg,#0F2129 0%,#172B36 100%)',
             color: '#fff',
-            paddingTop: 'clamp(100px,14vw,160px)',
-            paddingBottom: 'clamp(64px,8vw,96px)',
+            paddingTop: 'clamp(96px,8vw,112px)',
+            paddingBottom: 'clamp(32px,3vw,40px)',
             position: 'relative',
             overflow: 'hidden',
           }}
@@ -135,7 +128,7 @@ export default function ContactoPage() {
               pointerEvents: 'none',
             }}
           />
-          <div className="container-sil" style={{ position: 'relative', maxWidth: '640px' }}>
+          <div className="container-sil" style={{ position: 'relative', maxWidth: '840px' }}>
             <div
               style={{
                 fontFamily: 'var(--font-jetbrains)',
@@ -143,7 +136,7 @@ export default function ContactoPage() {
                 color: 'var(--yellow)',
                 letterSpacing: '0.14em',
                 textTransform: 'uppercase',
-                marginBottom: '20px',
+                marginBottom: '14px',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '12px',
@@ -156,10 +149,10 @@ export default function ContactoPage() {
               style={{
                 fontFamily: 'var(--font-sora)',
                 fontWeight: 700,
-                fontSize: 'clamp(2rem,4.5vw,3.25rem)',
+                fontSize: 'clamp(2rem,3.6vw,2.75rem)',
                 lineHeight: 1.06,
                 letterSpacing: '-0.03em',
-                marginBottom: '20px',
+                marginBottom: '12px',
               }}
             >
               Hablemos de{' '}
@@ -181,7 +174,7 @@ export default function ContactoPage() {
         </section>
 
         {/* Form + info */}
-        <section style={{ background: 'var(--light)', paddingBlock: 'clamp(64px,8vw,96px)' }}>
+        <section style={{ background: 'var(--light)', paddingTop: '32px', paddingBottom: 'clamp(64px,8vw,96px)' }}>
           <div
             className="container-sil"
             style={{
@@ -198,11 +191,11 @@ export default function ContactoPage() {
               style={{
                 background: '#fff',
                 borderRadius: '20px',
-                padding: 'clamp(24px,4vw,40px)',
+                padding: 'clamp(20px,2vw,24px)',
                 border: '1px solid var(--line)',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '20px',
+                gap: '12px',
                 position: 'relative',
               }}
             >
@@ -233,7 +226,7 @@ export default function ContactoPage() {
                 Envianos un mensaje
               </h2>
 
-              <div style={{ display: 'grid', gap: '16px', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,180px),1fr))' }}>
+              <div style={{ display: 'grid', gap: '12px', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,180px),1fr))' }}>
                 <div>
                   <label htmlFor="name" style={labelStyle}>Nombre <span aria-hidden="true" style={{ color: 'var(--orange)' }}>*</span></label>
                   <input
@@ -288,7 +281,7 @@ export default function ContactoPage() {
                 />
               </div>
 
-              <div style={{ display: 'grid', gap: '16px', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,180px),1fr))' }}>
+              <div style={{ display: 'grid', gap: '12px', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,180px),1fr))' }}>
                 <div>
                   <label htmlFor="phone" style={labelStyle}>Teléfono</label>
                   <input
@@ -330,12 +323,12 @@ export default function ContactoPage() {
                   id="message"
                   name="message"
                   required
-                  rows={5}
+                  rows={3}
                   value={form.message}
                   onChange={handleChange}
                   maxLength={MAX_MESSAGE_LENGTH}
                   placeholder="Contanos brevemente cuál es el principal desafío de tu operación..."
-                  style={{ ...inputStyle, resize: 'vertical', minHeight: '120px' }}
+                  style={{ ...inputStyle, resize: 'vertical', minHeight: '88px' }}
                   onFocus={(e) => (e.target.style.borderColor = 'var(--petrol)')}
                   onBlur={(e) => (e.target.style.borderColor = 'var(--line)')}
                 />

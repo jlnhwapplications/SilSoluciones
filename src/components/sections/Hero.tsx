@@ -131,8 +131,9 @@ export default function Hero() {
                   textShadow: '0 1px 4px rgba(0,0,0,0.3)',
                 }}
               >
-                Ayudamos a PyMEs a ordenar su logística, stock y procesos internos. Combinamos
-                relevamiento en campo con IA aplicada para recuperar control y eficiencia operativa.
+                Ayudamos a PyMEs a ordenar su logística, su stock y sus procesos internos. Combinamos
+                relevamiento en campo con tecnología aplicada para recuperar el control y aumentar la
+                eficiencia operativa.
               </motion.p>
 
               {/* CTAs */}
@@ -155,7 +156,7 @@ export default function Hero() {
                 variants={reduced ? undefined : fadeUp}
                 className="flex flex-wrap gap-4"
               >
-                {['San Nicolás, BA', '+8 años en planta', 'PyMEs argentinas'].map((t) => (
+                {['San Nicolás, BA', '+10 años en planta', 'PyMEs argentinas'].map((t) => (
                   <span
                     key={t}
                     style={{
@@ -183,12 +184,12 @@ export default function Hero() {
             >
               <MetricPanel
                 indicatorLabel="INDICADOR 01 · STOCK"
-                kpiTag="KPI/FALT"
-                sign="−"
-                number="35"
+                kpiTag="KPI/CONF"
+                sign=""
+                number="98"
                 unit="%"
-                boldDesc="Menos faltantes"
-                italicDesc="de stock"
+                boldDesc="Confiabilidad"
+                italicDesc="de inventario"
                 body="Promedio en clientes activos tras 120 días de implementación."
                 posStyle={{ top: 0, left: 0 }}
                 animName={reduced ? 'none' : 'floatA'}
@@ -201,12 +202,12 @@ export default function Hero() {
                 indicatorLabel="INDICADOR 02 · OPS"
                 kpiTag="KPI/EFI"
                 sign="+"
-                number="28"
+                number="22"
                 unit="%"
-                boldDesc="Eficiencia operativa"
-                italicDesc="mejorada"
-                body="Mejora promedio post-implementación medida en planta."
-                posStyle={{ top: '185px', left: '80px' }}
+                boldDesc="Eficiencia"
+                italicDesc="operativa"
+                body="Mejora promedio de tiempos operativos, medida en planta después de la implementación."
+                posStyle={{ top: '225px', left: '80px' }}
                 animName={reduced ? 'none' : 'floatB'}
                 animDelay="0.3s"
                 entryDelay={0.4}
@@ -335,18 +336,20 @@ function MetricPanel({
           marginBottom: '10px',
         }}
       >
-        <span
-          style={{
-            fontFamily: 'var(--font-sora)',
-            fontWeight: 700,
-            fontSize: '28px',
-            color: 'rgba(255,255,255,0.7)',
-            marginTop: '12px',
-            letterSpacing: '-0.01em',
-          }}
-        >
-          {sign}
-        </span>
+        {sign && (
+          <span
+            style={{
+              fontFamily: 'var(--font-sora)',
+              fontWeight: 700,
+              fontSize: '28px',
+              color: 'rgba(255,255,255,0.7)',
+              marginTop: '12px',
+              letterSpacing: '-0.01em',
+            }}
+          >
+            {sign}
+          </span>
+        )}
         <span
           style={{
             fontFamily: 'var(--font-sora)',

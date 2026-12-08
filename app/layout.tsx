@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Sora, Inter, Fraunces, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
+import { services } from '@/src/lib/services-data'
 
 const sora = Sora({
   variable: '--font-sora-var',
@@ -49,7 +50,9 @@ export const metadata: Metadata = {
     'lean manufacturing',
     'KPIs operativos',
     'mejora de procesos',
+    'patentamiento de modelos de utilidad',
     'San Nicolás de los Arroyos',
+    'Rosario',
     'Buenos Aires',
     'Argentina',
   ],
@@ -95,7 +98,7 @@ const jsonLd = {
   '@id': `${SITE_URL}/#organization`,
   name: 'SIL — Soluciones Industriales y Logísticas',
   description:
-    'Consultoría industrial y logística especializada en gestión de inventarios, logística interna, metodología 5S, KPIs y mejora de procesos.',
+    'Consultoría industrial y logística especializada en control de stock, diseño de depósitos, KPI, procesos operativos, planificación logística, 5S y patentamiento de modelos de utilidad.',
   url: SITE_URL,
   logo: `${SITE_URL}/logo.svg`,
   image: `${SITE_URL}/og-image.jpg`,
@@ -113,10 +116,11 @@ const jsonLd = {
     latitude: -33.3356,
     longitude: -60.2228,
   },
-  areaServed: {
-    '@type': 'State',
-    name: 'Buenos Aires',
-  },
+  areaServed: [
+    { '@type': 'State', name: 'Buenos Aires' },
+    { '@type': 'State', name: 'Santa Fe' },
+    { '@type': 'Country', name: 'Argentina' },
+  ],
   founder: {
     '@type': 'Person',
     name: 'Martín González Ragolía',
@@ -126,14 +130,14 @@ const jsonLd = {
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
     name: 'Servicios de Consultoría Industrial',
-    itemListElement: [
-      { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Gestión de Inventarios' } },
-      { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Logística Interna' } },
-      { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Metodología 5S' } },
-      { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'KPIs y Tableros de Control' } },
-      { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Mejora de Procesos' } },
-      { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Capacitación In-Company' } },
-    ],
+    itemListElement: services.map((s) => ({
+      '@type': 'Offer',
+      itemOffered: {
+        '@type': 'Service',
+        name: s.title,
+        url: `${SITE_URL}/servicios/${s.slug}`,
+      },
+    })),
   },
 }
 

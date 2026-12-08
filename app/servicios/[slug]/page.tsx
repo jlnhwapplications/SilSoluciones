@@ -208,30 +208,34 @@ export default async function ServicePage(
                 border: '1px solid var(--line)',
               }}
             >
-              <p
-                style={{
-                  fontFamily: 'var(--font-jetbrains)',
-                  fontSize: '11px',
-                  color: 'var(--petrol)',
-                  letterSpacing: '0.14em',
-                  textTransform: 'uppercase',
-                  marginBottom: '8px',
-                }}
-              >
-                Duración estimada
-              </p>
-              <p
-                style={{
-                  fontFamily: 'var(--font-sora)',
-                  fontWeight: 700,
-                  fontSize: '2rem',
-                  color: 'var(--dark)',
-                  letterSpacing: '-0.025em',
-                  marginBottom: '24px',
-                }}
-              >
-                {service.duration}
-              </p>
+              {service.duration && (
+                <>
+                  <p
+                    style={{
+                      fontFamily: 'var(--font-jetbrains)',
+                      fontSize: '11px',
+                      color: 'var(--petrol)',
+                      letterSpacing: '0.14em',
+                      textTransform: 'uppercase',
+                      marginBottom: '8px',
+                    }}
+                  >
+                    Duración estimada
+                  </p>
+                  <p
+                    style={{
+                      fontFamily: 'var(--font-sora)',
+                      fontWeight: 700,
+                      fontSize: '2rem',
+                      color: 'var(--dark)',
+                      letterSpacing: '-0.025em',
+                      marginBottom: '24px',
+                    }}
+                  >
+                    {service.duration}
+                  </p>
+                </>
+              )}
               <p
                 style={{
                   fontSize: '14px',

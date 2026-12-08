@@ -50,8 +50,8 @@ const DIFF_CARDS = [
 
 const STATS = [
   {
-    label: 'OPERACIÓN',
-    value: '8+',
+    label: 'en operaciones',
+    value: '+10',
     unit: 'años',
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -61,9 +61,9 @@ const STATS = [
     ),
   },
   {
-    label: 'RELEVADAS',
-    value: '40+',
-    unit: 'PyMEs',
+    label: 'en PyMEs',
+    value: '+20',
+    unit: 'proyectos',
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
