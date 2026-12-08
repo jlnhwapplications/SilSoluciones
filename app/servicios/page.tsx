@@ -6,11 +6,11 @@ import { services } from '@/src/lib/services-data'
 
 export const metadata: Metadata = {
   title: 'Servicios de Consultoría Logística e Industrial | SIL',
-  description: 'Gestión de inventarios, logística interna, metodología 5S, KPIs, mejora de procesos y capacitación in-company para PyMEs argentinas.',
+  description: 'Control de stock, diseño de depósitos, KPI, procesos operativos, planificación logística, 5S y patentamiento de modelos de utilidad para PyMEs argentinas.',
   alternates: { canonical: 'https://silsolucionesindustriales.com/servicios' },
   openGraph: {
     title: 'Servicios | SIL — Soluciones Industriales y Logísticas',
-    description: 'Seis servicios especializados para optimizar tu operación industrial.',
+    description: 'Servicios especializados para optimizar tu operación industrial y proteger tus desarrollos.',
     url: 'https://silsolucionesindustriales.com/servicios',
   },
 }
@@ -55,7 +55,7 @@ export default function ServiciosPage() {
               }}
             >
               <span style={{ width: '24px', height: '1px', background: 'var(--yellow)', flexShrink: 0 }} aria-hidden="true" />
-              06 servicios especializados
+              {String(services.length).padStart(2, '0')} servicios especializados
             </div>
             <h1
               style={{

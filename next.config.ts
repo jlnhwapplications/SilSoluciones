@@ -58,6 +58,13 @@ const nextConfig: NextConfig = {
       { source: '/wp-login.php', destination: '/', permanent: true },
       { source: '/feed', destination: '/blog', permanent: true },
       { source: '/feed/', destination: '/blog', permanent: true },
+      // Slugs de servicios renombrados (dic. 2026)
+      { source: '/servicios/gestion-inventarios', destination: '/servicios/control-stock', permanent: true },
+      { source: '/servicios/logistica-interna', destination: '/servicios/diseno-depositos', permanent: true },
+      { source: '/servicios/kpis-tableros', destination: '/servicios/kpi-indicadores', permanent: true },
+      { source: '/servicios/mejora-procesos', destination: '/servicios/estructuras-procesos', permanent: true },
+      { source: '/servicios/metodologia-5s', destination: '/servicios/implementacion-5s', permanent: true },
+      { source: '/servicios/capacitacion', destination: '/servicios', permanent: true },
     ]
   },
 }

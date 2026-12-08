@@ -2,140 +2,94 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
-import { fadeUp, staggerContainer, viewport, ease } from '@/src/lib/motion'
+import { motion, useReducedMotion } from 'framer-motion'
+import { fadeUp, staggerContainer, viewport } from '@/src/lib/motion'
 import { ServiceModal } from '@/src/components/ui/Modal'
 import { services } from '@/src/lib/services-data'
-import type { Service } from '@/src/types'
+import type { Service, ServiceId } from '@/src/types'
 
-// ── Icons (same SVGs as original, indexed 0–5) ───────────────────────────────
-const SERVICE_ICONS = [
-  // 0 — Control y orden de stock
-  <svg key="00" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-    <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
-    <rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" />
-  </svg>,
-  // 1 — Diseño de depósitos y naves
-  <svg key="01" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-    <path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 11h.01M15 11h.01" />
-  </svg>,
-  // 2 — Planificación logística
-  <svg key="02" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-    <circle cx="6" cy="19" r="2" /><circle cx="18" cy="19" r="2" />
-    <path d="M2 13h13l3-7h3v13h-5M2 13V7h13" />
-  </svg>,
-  // 3 — Definición de KPIs
-  <svg key="03" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-    <path d="M3 3v18h18M7 16V9m5 7V5m5 11v-7" />
-  </svg>,
-  // 4 — Estructuras y procesos
-  <svg key="04" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-    <path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-  </svg>,
-  // 5 — Implementación 5S
-  <svg key="05" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-    <rect x="3" y="3" width="18" height="18" rx="2" /><path d="M8 12l3 3 5-6" />
-  </svg>,
-]
-
-type StageKey = 'arrancando' | 'optimizando' | 'escalando'
-
-interface StageService {
-  iconIdx: number
-  serviceId: string
-  title: string
-  sub: string
+// ── Icons, keyed by service id (never by position) ───────────────────────────
+const SERVICE_ICONS: Record<ServiceId, React.ReactNode> = {
+  'control-stock': (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
+      <rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" />
+    </svg>
+  ),
+  'diseno-depositos': (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 11h.01M15 11h.01" />
+    </svg>
+  ),
+  'kpi-indicadores': (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <path d="M3 3v18h18M7 16V9m5 7V5m5 11v-7" />
+    </svg>
+  ),
+  'estructuras-procesos': (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+    </svg>
+  ),
+  'planificacion-logistica': (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <circle cx="6" cy="19" r="2" /><circle cx="18" cy="19" r="2" />
+      <path d="M2 13h13l3-7h3v13h-5M2 13V7h13" />
+    </svg>
+  ),
+  'implementacion-5s': (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="2" /><path d="M8 12l3 3 5-6" />
+    </svg>
+  ),
+  patentamiento: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5" /><path d="M14 3l5 5h-5V3z" />
+      <path d="M8 9h3M8 13h6" /><circle cx="17" cy="16" r="3" /><path d="M15.5 18.6 15 22l2-1 2 1-.5-3.4" />
+    </svg>
+  ),
 }
 
-interface StageData {
-  key: StageKey
-  step: string
-  label: string
-  title: string
-  desc: string
-  services: [StageService, StageService]
-  footer: { path: string; detail: string }
-  progressPct: number
-}
+// Layout for an odd last row, derived from the data so no count is hardcoded.
+const COUNT = services.length
+const centerLastOnMd = COUNT % 2 === 1
+const centerLastOnLg = COUNT % 3 === 1
 
-const STAGES: StageData[] = [
-  {
-    key: 'arrancando',
-    step: '01',
-    label: 'ETAPA 01 · 2-4 SEM',
-    title: 'Fundación',
-    desc: 'Poner orden visible. Que el depósito y los datos no se contradigan más entre sí.',
-    services: [
-      { iconIdx: 0, serviceId: 'gestion-inventarios', title: 'Control y orden de stock', sub: 'Control físico y digital de inventario' },
-      { iconIdx: 5, serviceId: 'metodologia-5s', title: 'Implementación 5S', sub: 'Orden y limpieza operativa sostenida' },
-    ],
-    footer: {
-      path: 'Control de stock → 5S',
-      detail: '2 servicios · 4-8 semanas · 1 diagnóstico gratuito para validar el orden',
-    },
-    progressPct: 16.7,
-  },
-  {
-    key: 'optimizando',
-    step: '02',
-    label: 'ETAPA 02 · 4-8 SEM',
-    title: 'Optimización',
-    desc: 'Cuando hay orden, conviene rediseñar el flujo y empezar a medir lo que importa.',
-    services: [
-      { iconIdx: 1, serviceId: 'logistica-interna', title: 'Diseño de depósitos y naves', sub: 'Layouts industriales sin cuellos de botella' },
-      { iconIdx: 3, serviceId: 'kpis-tableros', title: 'Definición de KPIs', sub: 'Tableros operativos accionables' },
-    ],
-    footer: {
-      path: 'Diseño de layout → KPIs',
-      detail: '2 servicios · 7-13 semanas · 1 diagnóstico gratuito para validar el orden',
-    },
-    progressPct: 50,
-  },
-  {
-    key: 'escalando',
-    step: '03',
-    label: 'ETAPA 03 · 6-12 SEM',
-    title: 'Escala',
-    desc: 'Cuando los indicadores se sostienen, llega el momento de procesos y logística avanzada.',
-    services: [
-      { iconIdx: 4, serviceId: 'mejora-procesos', title: 'Estructuras y procesos', sub: 'Roles claros y procedimientos documentados' },
-      { iconIdx: 2, serviceId: 'capacitacion', title: 'Planificación logística', sub: 'Ruteo y despacho para reducir costo por entrega' },
-    ],
-    footer: {
-      path: 'Estructuras → Logística',
-      detail: '2 servicios · 10-20 semanas · 1 diagnóstico gratuito para validar el orden',
-    },
-    progressPct: 83.3,
-  },
-]
+function placementClass(index: number): string {
+  if (index !== COUNT - 1) return ''
+  const classes: string[] = []
+  if (centerLastOnMd) classes.push('md:col-span-2 md:justify-self-center md:w-[calc(50%-12px)]')
+  if (centerLastOnLg) classes.push('lg:col-span-1 lg:col-start-2 lg:w-auto lg:justify-self-stretch')
+  else if (centerLastOnMd) classes.push('lg:col-span-1 lg:w-auto lg:justify-self-stretch')
+  return classes.join(' ')
+}
 
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function Services() {
   const reduced = useReducedMotion()
-  const [stage, setStage] = useState<StageKey>('optimizando')
-  const [activeService, setActiveService] = useState<Service | null>(null)
-
-  const activeStage = STAGES.find((s) => s.key === stage)!
-
-  function openService(serviceId: string) {
-    const svc = services.find((s) => s.id === serviceId) ?? null
-    setActiveService(svc)
-  }
+  const [activeId, setActiveId] = useState<ServiceId | null>(null)
+  const activeService = services.find((s) => s.id === activeId) ?? null
 
   return (
     <>
       <style>{`
-        @media (max-width: 767px) {
-          .svc-progress { display: none !important; }
-          .svc-header-row { flex-direction: column !important; align-items: flex-start !important; gap: 24px !important; }
-          .svc-selector { width: 100%; border-radius: 12px !important; }
-          .svc-selector button { flex: 1; }
-          .svc-columns { grid-template-columns: 1fr !important; }
-          .svc-col-cards[data-active="false"] { display: none; }
-          .svc-col-expand[data-active="false"] { display: flex !important; }
-          .svc-col-expand[data-active="true"] { display: none !important; }
-          .svc-footer-inner { flex-direction: column !important; align-items: flex-start !important; }
+        .svc-card {
+          transition: box-shadow 0.25s var(--ease), border-color 0.25s var(--ease);
+        }
+        .svc-card:hover {
+          box-shadow: 0 12px 32px rgba(10,20,25,0.10);
+          border-color: rgba(17,76,90,0.22);
+        }
+        .svc-card:has(.svc-card-link:focus-visible) {
+          box-shadow: 0 0 0 2px #FFC801, 0 0 0 4px #172B36;
+        }
+        .svc-card-link:focus-visible { box-shadow: none; }
+        .svc-card-link::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          border-radius: 16px;
         }
       `}</style>
 
@@ -144,561 +98,263 @@ export default function Services() {
         style={{ paddingBlock: 'clamp(64px,8vw,96px)', background: 'var(--light)' }}
       >
         <div className="container-sil">
-
-          {/* ── Header row ── */}
-          <div
-            className="svc-header-row"
-            style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '32px', marginBottom: '40px' }}
+          {/* ── Header ── */}
+          <motion.div
+            variants={reduced ? undefined : staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewport}
+            style={{ maxWidth: '680px', marginBottom: '48px' }}
           >
             <motion.div
-              variants={reduced ? undefined : staggerContainer}
-              initial="hidden"
-              whileInView="visible"
-              viewport={viewport}
-              style={{ maxWidth: '600px' }}
+              variants={reduced ? undefined : fadeUp}
+              style={{
+                fontFamily: 'var(--font-jetbrains)',
+                fontSize: '11px',
+                color: 'var(--petrol)',
+                letterSpacing: '0.14em',
+                textTransform: 'uppercase',
+                marginBottom: '16px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+              }}
             >
-              <motion.div
-                variants={reduced ? undefined : fadeUp}
-                style={{
-                  fontFamily: 'var(--font-jetbrains)',
-                  fontSize: '11px',
-                  color: 'var(--petrol)',
-                  letterSpacing: '0.14em',
-                  textTransform: 'uppercase',
-                  marginBottom: '16px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '10px',
-                }}
-              >
-                <span style={{ width: '20px', height: '1px', background: 'var(--petrol)', flexShrink: 0 }} aria-hidden="true" />
-                Nuestros servicios · El recorrido
-              </motion.div>
-
-              <motion.h2
-                variants={reduced ? undefined : fadeUp}
-                style={{
-                  fontFamily: 'var(--font-sora)',
-                  fontWeight: 700,
-                  fontSize: 'clamp(1.75rem,3.2vw,2.5rem)',
-                  lineHeight: 1.08,
-                  letterSpacing: '-0.025em',
-                  color: 'var(--dark)',
-                  marginBottom: '16px',
-                } as React.CSSProperties}
-              >
-                Empezamos donde está tu{' '}
-                <em style={{ fontFamily: 'var(--font-fraunces)', fontStyle: 'italic', fontWeight: 400, color: 'var(--petrol)' }}>
-                  operación hoy.
-                </em>
-              </motion.h2>
-
-              <motion.p
-                variants={reduced ? undefined : fadeUp}
-                style={{ fontSize: 'clamp(14px,1.1vw,16px)', color: 'var(--ink-soft)', lineHeight: 1.6 }}
-              >
-                Los 6 servicios no son un menú: son un recorrido. Decinos en qué etapa estás y te
-                mostramos las dos intervenciones que más mueven el indicador desde ahí.
-              </motion.p>
+              <span style={{ width: '20px', height: '1px', background: 'var(--petrol)', flexShrink: 0 }} aria-hidden="true" />
+              Nuestros servicios
             </motion.div>
 
-            <StageSelector stage={stage} setStage={setStage} />
-          </div>
+            <motion.h2
+              variants={reduced ? undefined : fadeUp}
+              style={{
+                fontFamily: 'var(--font-sora)',
+                fontWeight: 700,
+                fontSize: 'clamp(1.75rem,3.2vw,2.5rem)',
+                lineHeight: 1.08,
+                letterSpacing: '-0.025em',
+                color: 'var(--dark)',
+                marginBottom: '16px',
+              }}
+            >
+              Un mix de servicios pensados en{' '}
+              <em style={{ fontFamily: 'var(--font-fraunces)', fontStyle: 'italic', fontWeight: 400, color: 'var(--petrol)' }}>
+                tu operación
+              </em>
+              .
+            </motion.h2>
 
-          {/* ── Progress bar ── */}
-          <div className="svc-progress">
-            <ProgressBar activeStage={activeStage} reduced={reduced ?? false} />
-          </div>
+            <motion.p
+              variants={reduced ? undefined : fadeUp}
+              style={{ fontSize: 'clamp(14px,1.1vw,16px)', color: 'var(--ink-soft)', lineHeight: 1.6 }}
+            >
+              No creemos en soluciones estándar. Cada empresa tiene su nivel de madurez operativa, su
+              volumen y sus desafíos. Trabajamos con vos desde donde estás.
+            </motion.p>
+          </motion.div>
 
-          {/* ── 3-column stage layout ── */}
-          <div
-            className="svc-columns"
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr 1fr',
-              gap: '24px',
-              marginTop: '40px',
-            }}
+          {/* ── Card grid ── */}
+          <motion.div
+            variants={reduced ? undefined : staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewport}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch"
           >
-            {STAGES.map((s) => (
-              <StageColumn
-                key={s.key}
-                stageData={s}
-                isActive={stage === s.key}
-                reduced={reduced ?? false}
-                onSelect={() => setStage(s.key)}
-                onOpenService={openService}
-              />
+            {services.map((service, i) => (
+              <motion.div
+                key={service.id}
+                variants={reduced ? undefined : fadeUp}
+                className={`flex ${placementClass(i)}`}
+              >
+                <ServiceCard service={service} onOpen={() => setActiveId(service.id)} />
+              </motion.div>
             ))}
+          </motion.div>
+
+          {/* ── CTA row ── */}
+          <div className="flex flex-wrap gap-3 justify-center" style={{ marginTop: '48px' }}>
+            <Link href="/servicios" className="btn btn-secondary">
+              Ver todos los servicios
+            </Link>
+            <a
+              href="https://wa.me/543364688954"
+              className="btn btn-primary"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Agendar diagnóstico →
+            </a>
           </div>
         </div>
-
-        {/* ── Footer bar ── */}
-        <FooterBar activeStage={activeStage} reduced={reduced ?? false} />
       </section>
 
-      <ServiceModal service={activeService} onClose={() => setActiveService(null)} />
+      <ServiceModal service={activeService} onClose={() => setActiveId(null)} />
     </>
   )
 }
 
-// ── StageSelector ─────────────────────────────────────────────────────────────
+// ── ServiceCard ───────────────────────────────────────────────────────────────
 
-function StageSelector({
-  stage,
-  setStage,
-}: {
-  stage: StageKey
-  setStage: (s: StageKey) => void
-}) {
-  const labels: { key: StageKey; label: string }[] = [
-    { key: 'arrancando', label: 'Arrancando' },
-    { key: 'optimizando', label: 'Optimizando' },
-    { key: 'escalando', label: 'Escalando' },
-  ]
-
+function ServiceCard({ service, onOpen }: { service: Service; onOpen: () => void }) {
   return (
-    <div style={{ flexShrink: 0 }}>
-      <div
+    <article
+      className="svc-card"
+      style={{
+        position: 'relative',
+        display: 'flex',
+        flexDirection: 'column',
+        width: '100%',
+        background: '#fff',
+        border: '1px solid var(--line)',
+        borderRadius: '16px',
+        padding: '28px 24px 24px',
+        overflow: 'hidden',
+      }}
+    >
+      {/* Yellow top bar */}
+      <span
+        aria-hidden="true"
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '3px', background: 'var(--yellow)' }}
+      />
+
+      {/* Icon + number */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+        <div
+          style={{
+            width: '44px',
+            height: '44px',
+            borderRadius: '10px',
+            background: 'var(--dark)',
+            color: 'var(--yellow)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}
+        >
+          <span style={{ width: '22px', height: '22px', display: 'block' }}>{SERVICE_ICONS[service.id]}</span>
+        </div>
+        <span
+          aria-hidden="true"
+          style={{ fontFamily: 'var(--font-jetbrains)', fontSize: '12px', color: 'var(--ink-soft)', letterSpacing: '0.08em' }}
+        >
+          {service.number}
+        </span>
+      </div>
+
+      {/* Category */}
+      <p
         style={{
           fontFamily: 'var(--font-jetbrains)',
           fontSize: '11px',
+          color: 'var(--petrol)',
+          letterSpacing: '0.12em',
+          textTransform: 'uppercase',
+          marginBottom: '8px',
+        }}
+      >
+        {service.eyebrow}
+      </p>
+
+      {/* Title — the button's ::after makes the whole card clickable */}
+      <h3
+        style={{
+          fontFamily: 'var(--font-sora)',
+          fontWeight: 700,
+          fontSize: '18px',
+          lineHeight: 1.25,
+          letterSpacing: '-0.015em',
+          color: 'var(--dark)',
+          marginBottom: '10px',
+        }}
+      >
+        <button
+          type="button"
+          className="svc-card-link"
+          onClick={onOpen}
+          aria-haspopup="dialog"
+          style={{
+            minHeight: '44px',
+            display: 'flex',
+            alignItems: 'center',
+            textAlign: 'left',
+            font: 'inherit',
+            color: 'inherit',
+            letterSpacing: 'inherit',
+          }}
+        >
+          {service.title}
+        </button>
+      </h3>
+
+      {/* Description */}
+      <p style={{ fontSize: '14px', color: 'var(--ink-soft)', lineHeight: 1.6, marginBottom: '20px' }}>
+        {service.description}
+      </p>
+
+      {/* Entregables */}
+      <p
+        style={{
+          fontFamily: 'var(--font-jetbrains)',
+          fontSize: '10px',
           color: 'var(--ink-soft)',
           letterSpacing: '0.12em',
           textTransform: 'uppercase',
           marginBottom: '10px',
         }}
       >
-        ¿Dónde estás?
-      </div>
-      <div
-        className="svc-selector"
-        style={{
-          display: 'inline-flex',
-          gap: '4px',
-          border: '1px solid var(--line)',
-          borderRadius: '999px',
-          padding: '4px',
-          background: '#fff',
-        }}
-      >
-        {labels.map(({ key, label }) => (
-          <button
-            key={key}
-            onClick={() => setStage(key)}
-            aria-pressed={stage === key}
-            style={{
-              minHeight: '44px',
-              padding: '10px 20px',
-              borderRadius: '999px',
-              fontFamily: 'var(--font-sora)',
-              fontWeight: 600,
-              fontSize: '14px',
-              cursor: 'pointer',
-              border: 'none',
-              transition: 'background 0.2s var(--ease), color 0.2s var(--ease)',
-              background: stage === key ? 'var(--dark)' : 'transparent',
-              color: stage === key ? '#fff' : 'var(--ink-soft)',
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-// ── ProgressBar ───────────────────────────────────────────────────────────────
-
-function ProgressBar({ activeStage, reduced }: { activeStage: StageData; reduced: boolean }) {
-  const pct = activeStage.progressPct
-
-  return (
-    <div style={{ position: 'relative', height: '2px', background: 'var(--line)', marginBlock: '0 0' }}>
-      {/* Yellow fill */}
-      {reduced ? (
-        <div
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            height: '100%',
-            width: `${pct}%`,
-            background: 'var(--yellow)',
-          }}
-        />
-      ) : (
-        <motion.div
-          animate={{ width: `${pct}%` }}
-          transition={{ duration: 0.5, ease }}
-          style={{ position: 'absolute', left: 0, top: 0, height: '100%', background: 'var(--yellow)' }}
-        />
-      )}
-
-      {/* Dot + tooltip */}
-      {reduced ? (
-        <div style={{ position: 'absolute', top: '50%', left: `${pct}%`, transform: 'translate(-50%, -50%)' }}>
-          <DotTooltip />
-        </div>
-      ) : (
-        <motion.div
-          animate={{ left: `${pct}%` }}
-          transition={{ duration: 0.5, ease }}
-          style={{ position: 'absolute', top: '50%', transform: 'translateY(-50%)' }}
-        >
-          <DotTooltip />
-        </motion.div>
-      )}
-    </div>
-  )
-}
-
-function DotTooltip() {
-  return (
-    <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-      {/* Tooltip pill */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: '14px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          whiteSpace: 'nowrap',
-          background: 'var(--yellow)',
-          color: '#102028',
-          fontFamily: 'var(--font-jetbrains)',
-          fontSize: '10px',
-          fontWeight: 500,
-          letterSpacing: '0.08em',
-          padding: '3px 8px',
-          borderRadius: '999px',
-        }}
-        aria-hidden="true"
-      >
-        ● ESTÁS ACÁ
-      </div>
-      {/* Dot */}
-      <div
-        style={{
-          width: '12px',
-          height: '12px',
-          borderRadius: '50%',
-          background: 'var(--yellow)',
-          border: '2px solid #fff',
-          boxShadow: '0 0 0 2px var(--yellow)',
-          flexShrink: 0,
-        }}
-      />
-    </div>
-  )
-}
-
-// ── StageColumn ───────────────────────────────────────────────────────────────
-
-interface StageColumnProps {
-  stageData: StageData
-  isActive: boolean
-  reduced: boolean
-  onSelect: () => void
-  onOpenService: (serviceId: string) => void
-}
-
-function StageColumn({ stageData, isActive, reduced, onSelect, onOpenService }: StageColumnProps) {
-  const { step, label, title, desc, services: stageServices } = stageData
-
-  return (
-    <div
-      style={{
-        transition: 'opacity 0.3s var(--ease)',
-        opacity: isActive ? 1 : 0.45,
-      }}
-    >
-      {/* Step header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-        <div
-          style={{
-            width: '32px',
-            height: '32px',
-            borderRadius: '50%',
-            background: isActive ? 'var(--yellow)' : 'var(--surface)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-            transition: 'background 0.3s var(--ease)',
-          }}
-        >
-          <span
-            style={{
-              fontFamily: 'var(--font-jetbrains)',
-              fontSize: '11px',
-              fontWeight: 500,
-              color: isActive ? '#102028' : 'var(--ink-soft)',
-            }}
-          >
-            {step}
-          </span>
-        </div>
-        <span
-          style={{
-            fontFamily: 'var(--font-jetbrains)',
-            fontSize: '10px',
-            color: 'var(--ink-soft)',
-            letterSpacing: '0.1em',
-            textTransform: 'uppercase',
-          }}
-        >
-          {label}
-        </span>
-      </div>
-
-      {/* Title */}
-      <h3
-        style={{
-          fontFamily: 'var(--font-sora)',
-          fontWeight: 700,
-          fontSize: '20px',
-          color: 'var(--dark)',
-          marginBottom: '8px',
-          letterSpacing: '-0.015em',
-        }}
-      >
-        {title}
-      </h3>
-
-      {/* Desc */}
-      <p
-        style={{
-          fontSize: '13px',
-          color: 'var(--ink-soft)',
-          lineHeight: 1.55,
-          marginBottom: '20px',
-        }}
-      >
-        {desc}
+        Entregables
       </p>
-
-      {/* Cards — hidden on mobile when inactive */}
-      <div
-        className="svc-col-cards"
-        data-active={isActive ? 'true' : 'false'}
-        style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}
-      >
-        {stageServices.map((svc, i) => (
-          <ServiceMiniCard
-            key={i}
-            icon={SERVICE_ICONS[svc.iconIdx]}
-            title={svc.title}
-            sub={svc.sub}
-            isActive={isActive}
-            reduced={reduced}
-            onOpen={() => onOpenService(svc.serviceId)}
-          />
-        ))}
-      </div>
-
-      {/* Mobile expand button — shown only when column is inactive on mobile */}
-      <button
-        className="svc-col-expand"
-        data-active={isActive ? 'true' : 'false'}
-        onClick={onSelect}
-        style={{
-          display: 'none',
-          alignItems: 'center',
-          gap: '6px',
-          minHeight: '44px',
-          marginTop: '8px',
-          fontFamily: 'var(--font-sora)',
-          fontWeight: 600,
-          fontSize: '13px',
-          color: 'var(--petrol)',
-          background: 'none',
-          border: 'none',
-          cursor: 'pointer',
-          padding: '0',
-        }}
-        aria-label={`Ver servicios de la etapa ${title}`}
-      >
-        Ver servicios de esta etapa →
-      </button>
-    </div>
-  )
-}
-
-// ── ServiceMiniCard ───────────────────────────────────────────────────────────
-
-interface ServiceMiniCardProps {
-  icon: React.ReactNode
-  title: string
-  sub: string
-  isActive: boolean
-  reduced: boolean
-  onOpen: () => void
-}
-
-function ServiceMiniCard({ icon, title, sub, isActive, reduced, onOpen }: ServiceMiniCardProps) {
-  return (
-    <motion.div
-      role="button"
-      tabIndex={isActive ? 0 : -1}
-      aria-label={`Ver detalles de ${title}`}
-      onClick={isActive ? onOpen : undefined}
-      onKeyDown={isActive ? (e) => (e.key === 'Enter' || e.key === ' ') && onOpen() : undefined}
-      whileHover={isActive && !reduced ? { boxShadow: '0 8px 24px rgba(10,20,25,0.10)' } : undefined}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '12px',
-        background: '#fff',
-        border: '1px solid var(--line)',
-        borderRadius: '12px',
-        padding: '14px 16px',
-        opacity: isActive ? 1 : 0.38,
-        pointerEvents: isActive ? 'auto' : 'none',
-        cursor: isActive ? 'pointer' : 'default',
-        transition: 'opacity 0.3s var(--ease)',
-      }}
-    >
-      {/* Icon */}
-      <div
-        style={{
-          width: '36px',
-          height: '36px',
-          borderRadius: '8px',
-          background: 'var(--surface)',
-          color: 'var(--petrol)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
-        }}
-      >
-        <span style={{ width: '20px', height: '20px', display: 'block' }}>{icon}</span>
-      </div>
-
-      {/* Text */}
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div
-          style={{
-            fontFamily: 'var(--font-sora)',
-            fontWeight: 600,
-            fontSize: '13px',
-            color: 'var(--dark)',
-            lineHeight: 1.3,
-            marginBottom: '2px',
-          }}
-        >
-          {title}
-        </div>
-        <div
-          style={{
-            fontSize: '12px',
-            color: 'var(--ink-soft)',
-            lineHeight: 1.4,
-          }}
-        >
-          {sub}
-        </div>
-      </div>
-
-      {/* Arrow */}
-      <span
-        style={{
-          color: 'var(--petrol)',
-          fontSize: '14px',
-          flexShrink: 0,
-          transition: 'transform 0.2s var(--ease)',
-        }}
-        aria-hidden="true"
-      >
-        →
-      </span>
-    </motion.div>
-  )
-}
-
-// ── FooterBar ─────────────────────────────────────────────────────────────────
-
-function FooterBar({ activeStage, reduced }: { activeStage: StageData; reduced: boolean }) {
-  const stageLabels: Record<StageKey, string> = {
-    arrancando: 'Arrancando',
-    optimizando: 'Optimizando',
-    escalando: 'Escalando',
-  }
-
-  return (
-    <div style={{ background: 'var(--dark)', padding: '20px 0', marginTop: '48px' }}>
-      <div
-        className="container-sil svc-footer-inner"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '20px',
-          flexWrap: 'wrap',
-        }}
-      >
-        {/* Reactive text */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeStage.key}
-            variants={reduced ? undefined : {
-              hidden: { opacity: 0, y: 8 },
-              visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease } },
-              exit: { opacity: 0, y: -6, transition: { duration: 0.2 } },
-            }}
-            initial={reduced ? undefined : 'hidden'}
-            animate={reduced ? undefined : 'visible'}
-            exit={reduced ? undefined : 'exit'}
+      <ul style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '24px' }}>
+        {service.deliverables.map((d) => (
+          <li
+            key={d}
+            style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '13px', color: 'var(--ink)', lineHeight: 1.45 }}
           >
-            <p
+            <span
+              aria-hidden="true"
+              style={{ width: '6px', height: '6px', background: 'var(--petrol)', borderRadius: '1px', marginTop: '7px', flexShrink: 0 }}
+            />
+            {d}
+          </li>
+        ))}
+      </ul>
+
+      {/* Bottom slot — pinned so card bottoms align across a row */}
+      <div style={{ marginTop: 'auto' }}>
+        {service.metric && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'baseline',
+              gap: '8px',
+              paddingTop: '16px',
+              marginBottom: '16px',
+              borderTop: '1px dashed rgba(17,43,54,0.14)',
+            }}
+          >
+            <span
               style={{
                 fontFamily: 'var(--font-sora)',
-                fontWeight: 600,
-                fontSize: '15px',
-                color: '#fff',
-                marginBottom: '4px',
-                lineHeight: 1.3,
+                fontWeight: 700,
+                fontSize: '28px',
+                letterSpacing: '-0.03em',
+                color: 'var(--dark)',
+                lineHeight: 1,
               }}
             >
-              Recorrido sugerido para {stageLabels[activeStage.key]}:{' '}
-              {activeStage.footer.path}
-            </p>
-            <p
-              style={{
-                fontSize: '13px',
-                color: 'rgba(255,255,255,0.55)',
-                lineHeight: 1.4,
-              }}
-            >
-              {activeStage.footer.detail}
-            </p>
-          </motion.div>
-        </AnimatePresence>
-
-        {/* CTAs */}
-        <div style={{ display: 'flex', gap: '12px', flexShrink: 0, flexWrap: 'wrap' }}>
-          <Link
-            href="/servicios"
-            className="btn btn-secondary"
-            style={{
-              color: '#fff',
-              boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.55)',
-            }}
-          >
-            Ver los 6 servicios
-          </Link>
-          <a
-            href="https://wa.me/543364688954"
-            className="btn btn-primary"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Agendar diagnóstico →
-          </a>
-        </div>
+              {service.metric.value}
+            </span>
+            <span style={{ fontSize: '13px', color: 'var(--ink-soft)', lineHeight: 1.3 }}>{service.metric.label}</span>
+          </div>
+        )}
+        <span
+          aria-hidden="true"
+          style={{ fontFamily: 'var(--font-sora)', fontWeight: 600, fontSize: '13px', color: 'var(--petrol)' }}
+        >
+          Conocer más →
+        </span>
       </div>
-    </div>
+    </article>
   )
 }

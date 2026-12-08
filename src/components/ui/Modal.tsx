@@ -76,6 +76,33 @@ export function ModalShell({ open, onClose, children, label }: ModalShellProps) 
   )
 }
 
+function DurationChip({ duration }: { duration: string }) {
+  return (
+    <span className="flex items-center gap-1.5">
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 13 13"
+        fill="none"
+        aria-hidden="true"
+        style={{ color: 'rgba(255,255,255,0.45)', flexShrink: 0 }}
+      >
+        <circle cx="6.5" cy="6.5" r="5.5" stroke="currentColor" strokeWidth="1.25" />
+        <path d="M6.5 3.5v3l2 1.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
+      </svg>
+      <span
+        style={{
+          fontFamily: 'var(--font-mono)',
+          fontSize: '11px',
+          color: 'rgba(255,255,255,0.45)',
+        }}
+      >
+        Duración: <span style={{ color: 'var(--yellow)', fontWeight: 500 }}>{duration}</span>
+      </span>
+    </span>
+  )
+}
+
 // ── Service Modal ─────────────────────────────────────────────────────────────
 
 function renderModalTitle(title: string) {
@@ -104,6 +131,7 @@ interface ServiceModalProps {
 }
 
 export function ServiceModal({ service, onClose }: ServiceModalProps) {
+  const timeline = service?.timeline
   return (
     <ModalShell open={!!service} onClose={onClose} label={service?.title ?? 'Detalle de servicio'}>
       {service && (
@@ -181,6 +209,46 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
             }}
             className="px-6 py-5 overflow-y-auto flex-1"
           >
+            {/* Entregables */}
+            <div style={{ marginBottom: timeline ? '24px' : 0 }}>
+              <div className="flex items-center justify-between gap-4 mb-3">
+                <span
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '10px',
+                    letterSpacing: '0.12em',
+                    color: 'rgba(255,255,255,0.45)',
+                  }}
+                  className="uppercase"
+                >
+                  ENTREGABLES
+                </span>
+                {!timeline && service.duration && <DurationChip duration={service.duration} />}
+              </div>
+              <ul className="flex flex-wrap gap-2">
+                {service.deliverables.map((d) => (
+                  <li
+                    key={d}
+                    style={{
+                      fontFamily: 'var(--font-sora)',
+                      fontWeight: 500,
+                      fontSize: '12px',
+                      color: '#fff',
+                      lineHeight: 1.3,
+                      padding: '6px 12px',
+                      borderRadius: '999px',
+                      border: '1px solid rgba(255,200,1,0.35)',
+                      background: 'rgba(255,200,1,0.08)',
+                    }}
+                  >
+                    {d}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {timeline && (
+            <>
             {/* Label row */}
             <div className="flex items-center justify-between mb-6">
               <span
@@ -194,29 +262,7 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
               >
                 RUTA DE IMPLEMENTACIÓN
               </span>
-              <span className="flex items-center gap-1.5">
-                <svg
-                  width="13"
-                  height="13"
-                  viewBox="0 0 13 13"
-                  fill="none"
-                  aria-hidden="true"
-                  style={{ color: 'rgba(255,255,255,0.45)', flexShrink: 0 }}
-                >
-                  <circle cx="6.5" cy="6.5" r="5.5" stroke="currentColor" strokeWidth="1.25" />
-                  <path d="M6.5 3.5v3l2 1.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
-                </svg>
-                <span
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '11px',
-                    color: 'rgba(255,255,255,0.45)',
-                  }}
-                >
-                  Duración:{' '}
-                  <span style={{ color: 'var(--yellow)', fontWeight: 500 }}>{service.duration}</span>
-                </span>
-              </span>
+              {service.duration && <DurationChip duration={service.duration} />}
             </div>
 
             {/* ── Desktop stepper (sm+) ── */}
@@ -249,7 +295,7 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
               />
 
               <div className="flex">
-                {service.timeline.map((step, i) => (
+                {timeline.map((step, i) => (
                   <div key={i} className="flex-1 flex flex-col items-center">
                     {/* Node */}
                     <div
@@ -333,7 +379,7 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
 
             {/* ── Mobile stepper (< sm) ── */}
             <div className="flex flex-col sm:hidden gap-0">
-              {service.timeline.map((step, i) => (
+              {timeline.map((step, i) => (
                 <div key={i} className="flex gap-3">
                   {/* Left: node + vertical line */}
                   <div className="flex flex-col items-center" style={{ flexShrink: 0, width: '28px' }}>
@@ -361,7 +407,7 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
                         {step.stepNumber}
                       </span>
                     </div>
-                    {i < service.timeline.length - 1 && (
+                    {i < timeline.length - 1 && (
                       <div
                         style={{
                           width: '2px',
@@ -376,7 +422,7 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
                   </div>
 
                   {/* Right: content */}
-                  <div style={{ paddingBottom: i < service.timeline.length - 1 ? '16px' : '0', flex: 1 }}>
+                  <div style={{ paddingBottom: i < timeline.length - 1 ? '16px' : '0', flex: 1 }}>
                     <p
                       style={{
                         fontFamily: 'var(--font-mono)',
@@ -414,6 +460,8 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
                 </div>
               ))}
             </div>
+            </>
+            )}
           </div>
 
           {/* ── Footer ─────────────────────────────────────────── */}
@@ -458,7 +506,7 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
                     lineHeight: 1.3,
                   }}
                 >
-                  Próximo arranque · Lun. 02 de junio
+                  Consultá por un diagnóstico inicial
                 </p>
                 <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.55)', lineHeight: 1.3 }}>
                   Diagnóstico inicial gratuito · sin compromiso

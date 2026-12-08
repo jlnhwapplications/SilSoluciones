@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { fadeLeft, fadeRight, fadeUp, scaleUp, staggerContainer, viewport } from '@/src/lib/motion'
 
-type Row = { icon: React.ReactNode; title: string; subtitle: string; metric: string }
+type Row = { icon: React.ReactNode; title: string; subtitle: string; metric?: string }
 
 const IconGrid = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -43,7 +43,7 @@ const IconRoute = () => (
 
 const BEFORE_ROWS: Row[] = [
   { icon: <IconGrid />, title: 'Depósito desorganizado', subtitle: 'Recorridos largos, picking lento, espacio mal aprovechado', metric: '-18%' },
-  { icon: <IconSearch />, title: 'Stock que no cierra', subtitle: '~12% de stock fantasma · reconteos semanales', metric: '12%' },
+  { icon: <IconSearch />, title: 'Stock fantasma', subtitle: 'Reconteos semanales · el sistema no coincide con el depósito' },
   { icon: <IconLayers />, title: 'Procesos sin medir', subtitle: 'Decisiones de memoria, sin tablero ni rutina', metric: '0' },
   { icon: <IconTruck />, title: 'Logística reactiva', subtitle: 'Salidas urgentes, rutas improvisadas, costo oculto', metric: '-' },
 ]
@@ -51,8 +51,8 @@ const BEFORE_ROWS: Row[] = [
 const AFTER_ROWS: Row[] = [
   { icon: <IconHome />, title: 'Layout optimizado por flujo', subtitle: 'Zonificación ABC · ruta de picking · señalética', metric: '+32%' },
   { icon: <IconGrid />, title: 'Control en tiempo real', subtitle: 'Conteo cíclico · conciliación diaria con sistema', metric: '-85%' },
-  { icon: <IconBarChart />, title: '12 KPIs accionables', subtitle: 'Tablero semanal, dueño por indicador, alerta temprana', metric: '+12' },
-  { icon: <IconRoute />, title: 'Ruteo inteligente', subtitle: 'Consolidación de cargas · ventanas de entrega · -22% km', metric: '-22%' },
+  { icon: <IconBarChart />, title: 'Indicadores accionables', subtitle: 'Tablero semanal, dueño por indicador, alerta temprana', metric: '+12 KPI' },
+  { icon: <IconRoute />, title: 'Ruteo inteligente', subtitle: 'Consolidación de cargas · ventanas de entrega' },
 ]
 
 const vsBadgeInner = (
@@ -149,7 +149,7 @@ export default function Problems() {
             }}
           >
             <span style={{ background: 'var(--yellow)', height: 1, width: 20, flexShrink: 0 }} aria-hidden="true" />
-            — Diagnóstico honesto · El antes y el después
+            Diagnóstico honesto · El antes y el después
           </motion.div>
 
           {/* H2 */}
@@ -164,10 +164,10 @@ export default function Problems() {
               marginBottom: 20,
             }}
           >
-            <span style={{ display: 'block' }}>Lo que ves hoy.</span>
+            <span style={{ display: 'block' }}>Lo que ves hoy,</span>
             <span style={{ display: 'block' }}>
-              Lo que ves{' '}
-              <span style={{ color: 'var(--yellow)' }}>en 90 días.</span>
+              lo que ves{' '}
+              <span style={{ color: 'var(--yellow)' }}>en 90 días</span>
             </span>
           </motion.h2>
 
@@ -183,7 +183,7 @@ export default function Problems() {
             }}
           >
             El mismo depósito, el mismo equipo, los mismos pedidos. Lo único que cambia es la forma de
-            operar — y los números lo muestran.
+            operar, y los números lo muestran.
           </motion.p>
         </motion.div>
 
@@ -285,18 +285,20 @@ export default function Problems() {
                       {row.subtitle}
                     </span>
                   </div>
-                  <span
-                    style={{
-                      fontFamily: 'var(--font-sora)',
-                      fontWeight: 700,
-                      fontSize: 14,
-                      color: '#ff8080',
-                      marginLeft: 'auto',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {row.metric}
-                  </span>
+                  {row.metric && (
+                    <span
+                      style={{
+                        fontFamily: 'var(--font-sora)',
+                        fontWeight: 700,
+                        fontSize: 14,
+                        color: '#ff8080',
+                        marginLeft: 'auto',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {row.metric}
+                    </span>
+                  )}
                 </div>
               </div>
             ))}
@@ -434,18 +436,20 @@ export default function Problems() {
                       {row.subtitle}
                     </span>
                   </div>
-                  <span
-                    style={{
-                      fontFamily: 'var(--font-sora)',
-                      fontWeight: 700,
-                      fontSize: 14,
-                      color: 'var(--yellow)',
-                      marginLeft: 'auto',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {row.metric}
-                  </span>
+                  {row.metric && (
+                    <span
+                      style={{
+                        fontFamily: 'var(--font-sora)',
+                        fontWeight: 700,
+                        fontSize: 14,
+                        color: 'var(--yellow)',
+                        marginLeft: 'auto',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {row.metric}
+                    </span>
+                  )}
                 </div>
               </div>
             ))}
@@ -499,7 +503,7 @@ export default function Problems() {
           {/* Right buttons */}
           <div className="sil-footer-btns" style={{ display: 'flex', gap: 12, flexShrink: 0, flexWrap: 'wrap' }}>
             <a
-              href="#casos"
+              href="/casos"
               className="btn btn-sm"
               style={{
                 background: 'transparent',
