@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useReducedMotion } from 'framer-motion'
-import { fadeUp, staggerContainer, viewport } from '@/src/lib/motion'
+import { fadeUp, staggerContainer } from '@/src/lib/motion'
 
 const HEX_PATTERN = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'><g fill='none' stroke='%23ffffff' stroke-width='1'><path d='M30 0 L60 30 L30 60 L0 30 Z'/></g></svg>")`
 

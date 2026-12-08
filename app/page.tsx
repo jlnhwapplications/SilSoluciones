@@ -6,7 +6,6 @@ import Services from '@/src/components/sections/Services'
 import Problems from '@/src/components/sections/Problems'
 import About from '@/src/components/sections/About'
 import HowWeWork from '@/src/components/sections/HowWeWork'
-import Stats from '@/src/components/sections/Stats'
 import CTABand from '@/src/components/sections/CTABand'
 import BlogPreview from '@/src/components/sections/BlogPreview'
 
@@ -20,7 +19,6 @@ export default function HomePage() {
         <Problems />
         <About />
         <HowWeWork />
-        <Stats />
         <CTABand />
         <BlogPreview />
       </main>

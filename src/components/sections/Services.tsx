@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { fadeUp, staggerContainer, viewport, ease } from '@/src/lib/motion'
 import { ServiceModal } from '@/src/components/ui/Modal'
@@ -678,7 +679,7 @@ function FooterBar({ activeStage, reduced }: { activeStage: StageData; reduced: 
 
         {/* CTAs */}
         <div style={{ display: 'flex', gap: '12px', flexShrink: 0, flexWrap: 'wrap' }}>
-          <a
+          <Link
             href="/servicios"
             className="btn btn-secondary"
             style={{
@@ -687,7 +688,7 @@ function FooterBar({ activeStage, reduced }: { activeStage: StageData; reduced: 
             }}
           >
             Ver los 6 servicios
-          </a>
+          </Link>
           <a
             href="https://wa.me/543364688954"
             className="btn btn-primary"

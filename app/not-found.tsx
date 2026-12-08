@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import Navbar from '@/src/components/layout/Navbar'
 import Footer from '@/src/components/layout/Footer'
 import WhatsAppFAB from '@/src/components/layout/WhatsAppFAB'
@@ -71,12 +72,12 @@ export default function NotFound() {
             Puede que la URL esté mal escrita o que la página haya sido movida.
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'center' }}>
-            <a href="/" className="btn btn-primary">
+            <Link href="/" className="btn btn-primary">
               Volver al inicio
-            </a>
-            <a href="/contacto" className="btn btn-glass">
+            </Link>
+            <Link href="/contacto" className="btn btn-glass">
               Contactarnos
-            </a>
+            </Link>
           </div>
         </div>
       </main>

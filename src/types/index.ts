@@ -88,3 +88,11 @@ export interface ContactFormData {
   message: string
   leadMagnetOptIn?: boolean
 }
+
+/** Payload sent to /api/contact: form data + anti-spam signals. */
+export interface ContactSubmission extends ContactFormData {
+  /** Honeypot — must stay empty. Bots that fill every input reveal themselves. */
+  website?: string
+  /** Epoch ms when the form was rendered on the client (timing check). */
+  renderedAt?: number
+}

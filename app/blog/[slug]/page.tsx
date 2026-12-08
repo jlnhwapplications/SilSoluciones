@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import Navbar from '@/src/components/layout/Navbar'
 import Footer from '@/src/components/layout/Footer'
 import WhatsAppFAB from '@/src/components/layout/WhatsAppFAB'
@@ -222,7 +223,7 @@ export default async function BlogPostPage(
           <div className="container-sil" style={{ position: 'relative', maxWidth: '720px' }}>
             {/* Back navigation */}
             <style>{`.blog-back:hover{background:rgba(255,255,255,0.18)!important}`}</style>
-            <a
+            <Link
               href="/blog"
               className="blog-back"
               style={{
@@ -249,7 +250,7 @@ export default async function BlogPostPage(
                 <path d="M19 12H5M12 19l-7-7 7-7" />
               </svg>
               Volver al blog
-            </a>
+            </Link>
 
             {/* Breadcrumb */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>

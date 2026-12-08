@@ -1,11 +1,11 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import Navbar from '@/src/components/layout/Navbar'
 import Footer from '@/src/components/layout/Footer'
 import WhatsAppFAB from '@/src/components/layout/WhatsAppFAB'
 import { ToastContainer, useToast } from '@/src/components/ui/Toast'
-import type { ContactFormData } from '@/src/types'
+import type { ContactFormData, ContactSubmission } from '@/src/types'
 
 const TOPICS = [
   'Gestión de Inventarios',
@@ -36,6 +36,19 @@ const inputStyle: React.CSSProperties = {
   boxSizing: 'border-box',
 }
 
+const MAX_FIELD_LENGTH = 200
+const MAX_MESSAGE_LENGTH = 2000
+
+/** Off-screen (not display:none) so naive bots still see and fill it. */
+const honeypotStyle: React.CSSProperties = {
+  position: 'absolute',
+  left: '-10000px',
+  top: 'auto',
+  width: '1px',
+  height: '1px',
+  overflow: 'hidden',
+}
+
 const labelStyle: React.CSSProperties = {
   display: 'block',
   fontFamily: 'var(--font-sora)',
@@ -56,6 +69,13 @@ export default function ContactoPage() {
     topic: '',
     message: '',
   })
+  // Anti-spam: honeypot value + time the form became interactive
+  const [website, setWebsite] = useState('')
+  const renderedAt = useRef(0)
+
+  useEffect(() => {
+    renderedAt.current = Date.now()
+  }, [])
 
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -70,12 +90,17 @@ export default function ContactoPage() {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          website,
+          renderedAt: renderedAt.current,
+        } satisfies ContactSubmission),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? 'Error desconocido')
       toast('¡Mensaje enviado! Te contactamos en menos de 24 hs.', 'success')
       setForm({ name: '', company: '', email: '', phone: '', topic: '', message: '' })
+      renderedAt.current = Date.now()
     } catch (err) {
       toast(
         err instanceof Error ? err.message : 'No pudimos enviar el mensaje. Intentá de nuevo.',
@@ -178,8 +203,23 @@ export default function ContactoPage() {
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '20px',
+                position: 'relative',
               }}
             >
+              {/* Honeypot — hidden from humans and assistive tech; must stay empty */}
+              <div aria-hidden="true" style={honeypotStyle}>
+                <label htmlFor="website">Sitio web</label>
+                <input
+                  id="website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                />
+              </div>
+
               <h2
                 style={{
                   fontFamily: 'var(--font-sora)',
@@ -204,6 +244,7 @@ export default function ContactoPage() {
                     autoComplete="given-name"
                     value={form.name}
                     onChange={handleChange}
+                    maxLength={MAX_FIELD_LENGTH}
                     placeholder="Tu nombre"
                     style={inputStyle}
                     onFocus={(e) => (e.target.style.borderColor = 'var(--petrol)')}
@@ -220,6 +261,7 @@ export default function ContactoPage() {
                     autoComplete="organization"
                     value={form.company}
                     onChange={handleChange}
+                    maxLength={MAX_FIELD_LENGTH}
                     placeholder="Nombre de tu empresa"
                     style={inputStyle}
                     onFocus={(e) => (e.target.style.borderColor = 'var(--petrol)')}
@@ -238,6 +280,7 @@ export default function ContactoPage() {
                   autoComplete="email"
                   value={form.email}
                   onChange={handleChange}
+                  maxLength={MAX_FIELD_LENGTH}
                   placeholder="tu@empresa.com"
                   style={inputStyle}
                   onFocus={(e) => (e.target.style.borderColor = 'var(--petrol)')}
@@ -255,6 +298,7 @@ export default function ContactoPage() {
                     autoComplete="tel"
                     value={form.phone}
                     onChange={handleChange}
+                    maxLength={MAX_FIELD_LENGTH}
                     placeholder="+54 336 ..."
                     style={inputStyle}
                     onFocus={(e) => (e.target.style.borderColor = 'var(--petrol)')}
@@ -289,6 +333,7 @@ export default function ContactoPage() {
                   rows={5}
                   value={form.message}
                   onChange={handleChange}
+                  maxLength={MAX_MESSAGE_LENGTH}
                   placeholder="Contanos brevemente cuál es el principal desafío de tu operación..."
                   style={{ ...inputStyle, resize: 'vertical', minHeight: '120px' }}
                   onFocus={(e) => (e.target.style.borderColor = 'var(--petrol)')}
