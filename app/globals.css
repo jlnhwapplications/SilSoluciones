@@ -190,3 +190,59 @@ button {
     transform: none;
   }
 }
+
+/* /casos — client logo tiles. Logos are PNGs with baked-in backgrounds:
+   neutral white tile, no grayscale / blend modes. */
+.client-logo-tile {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  height: 84px;
+  padding-inline: 24px;
+  display: grid;
+  place-items: center;
+  opacity: 0.88;
+  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+.client-logo-tile:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+  border-color: rgba(17, 43, 54, 0.18);
+}
+.client-logo-tile--card {
+  height: 64px;
+  padding-inline: 16px;
+  width: fit-content;
+  min-width: 128px;
+}
+
+/* /casos — related-service pills on case cards */
+.case-service-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--petrol);
+  font-family: var(--font-sora), 'Sora', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.3;
+  transition: border-color 0.25s var(--ease), background 0.25s var(--ease);
+}
+.case-service-pill:hover {
+  border-color: var(--petrol);
+  background: var(--light);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .client-logo-tile,
+  .case-service-pill {
+    transition: none;
+  }
+  .client-logo-tile:hover {
+    transform: none;
+  }
+}

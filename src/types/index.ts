@@ -62,6 +62,38 @@ export interface Service {
   timeline?: TimelineStep[]
 }
 
+/** A client logo shipped in public/images/clientes/. PNGs with baked-in backgrounds. */
+export interface ClientLogoAsset {
+  /** File name inside public/images/clientes/ */
+  file: string
+  /** Intrinsic pixel width */
+  width: number
+  /** Intrinsic pixel height */
+  height: number
+  /** Rendered height in px (optical normalization). Never above the intrinsic height. */
+  displayHeight: number
+}
+
+/**
+ * A case-study result. Four shapes:
+ * - delta: '+80%' / '−13%' (both directions are improvements)
+ * - absolute: '100%' (no trend glyph)
+ * - beforeAfter: '56%' → '99%'
+ */
+export type CaseMetric =
+  | { kind: 'delta'; label: string; direction: 'up' | 'down'; value: string }
+  | { kind: 'absolute'; label: string; value: string }
+  | { kind: 'beforeAfter'; label: string; before: string; after: string }
+
+export interface CaseStudy {
+  id: string
+  company: string
+  logo: ClientLogoAsset
+  deliverables: string[]
+  metrics: CaseMetric[]
+  relatedServices: ServiceId[]
+}
+
 export interface BlogPost {
   slug: string
   title: string
