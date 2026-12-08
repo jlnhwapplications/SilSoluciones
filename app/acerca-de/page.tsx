@@ -5,7 +5,7 @@ import WhatsAppFAB from '@/src/components/layout/WhatsAppFAB'
 import { stats, team } from '@/src/lib/about-data'
 
 export const metadata: Metadata = {
-  title: 'Acerca de SIL — Soluciones Industriales y Logísticas',
+  title: 'Acerca de nosotros',
   description: 'Conocé al equipo detrás de SIL: ingenieros industriales con más de 10 años optimizando operaciones de PyMEs en Buenos Aires.',
   alternates: { canonical: 'https://silsolucionesindustriales.com/acerca-de' },
   openGraph: {
@@ -120,8 +120,9 @@ export default function AcercaDePage() {
                 display: 'grid',
                 gridTemplateColumns: 'repeat(2,1fr)',
                 gap: '24px',
+                maxWidth: '560px',
+                marginInline: 'auto',
               }}
-              className="md:grid-cols-4"
             >
               {stats.map(({ number, label, suffix }) => (
                 <div key={label} style={{ textAlign: 'center' }}>

@@ -2,6 +2,12 @@ import type { Service } from '../types'
 
 // Single source of truth for every service. Components select services by `id`,
 // never by array position.
+//
+// No per-service duration, on purpose. Week counts were removed because the real
+// duration depends on scope and is set during the diagnóstico inicial. The FAQ
+// ("entre 8 y 16 semanas") is the single source of truth for project length.
+// This matters most for Patentamiento: the INPI filing timeline is outside SIL's
+// control, and a week count would read as a promise of a granted patent.
 export const services: Service[] = [
   {
     id: 'control-stock',
@@ -23,7 +29,6 @@ export const services: Service[] = [
       'Procedimiento',
       'Tablero de confiabilidad (%)',
     ],
-    duration: '4–8 semanas',
     timeline: [
       {
         stepNumber: '01',
@@ -71,7 +76,6 @@ export const services: Service[] = [
       'Plan de mudanza',
       'Señalética',
     ],
-    duration: '3–6 semanas',
     timeline: [
       {
         stepNumber: '01',
@@ -120,7 +124,6 @@ export const services: Service[] = [
       'Rutina de revisión',
     ],
     metric: { value: '+12', label: 'KPI' },
-    duration: '3–5 semanas',
     timeline: [
       {
         stepNumber: '01',
@@ -168,8 +171,7 @@ export const services: Service[] = [
       'Matriz de delegación y escalamiento',
       'Inducción para nuevos ingresos',
     ],
-    metric: { value: '–22%', label: 'en tiempos operativos' },
-    duration: '4–8 semanas',
+    metric: { value: '+22%', label: 'Eficiencia operativa' },
     timeline: [
       {
         stepNumber: '01',
@@ -219,7 +221,6 @@ export const services: Service[] = [
       'Indicadores OTIF y costo por entrega',
       'Mantenimiento preventivo',
     ],
-    duration: '6–10 semanas',
   },
   {
     id: 'implementacion-5s',
@@ -240,7 +241,6 @@ export const services: Service[] = [
       'Auditorías 5S',
       'Listado de estandarización',
     ],
-    duration: '6–10 semanas',
     timeline: [
       {
         stepNumber: '01',

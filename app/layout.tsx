@@ -92,8 +92,8 @@ export const metadata: Metadata = {
   },
 }
 
-const jsonLd = {
-  '@context': 'https://schema.org',
+// Primary location: San Nicolás. Its NAP must stay identical to Footer and /contacto.
+const primaryLocation = {
   '@type': 'LocalBusiness',
   '@id': `${SITE_URL}/#organization`,
   name: 'SIL — Soluciones Industriales y Logísticas',
@@ -139,6 +139,29 @@ const jsonLd = {
       },
     })),
   },
+  department: { '@id': `${SITE_URL}/#rosario` },
+}
+
+// Second base. No postal code, phone or coordinates were confirmed, so they are omitted.
+const rosarioLocation = {
+  '@type': 'LocalBusiness',
+  '@id': `${SITE_URL}/#rosario`,
+  name: 'SIL — Soluciones Industriales y Logísticas (Rosario)',
+  url: SITE_URL,
+  email: 'contacto@silsolucionesindustriales.com',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'San Martín 1150',
+    addressLocality: 'Rosario',
+    addressRegion: 'Santa Fe',
+    addressCountry: 'AR',
+  },
+  parentOrganization: { '@id': `${SITE_URL}/#organization` },
+}
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [primaryLocation, rosarioLocation],
 }
 
 export default function RootLayout({

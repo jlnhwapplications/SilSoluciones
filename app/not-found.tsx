@@ -5,7 +5,7 @@ import Footer from '@/src/components/layout/Footer'
 import WhatsAppFAB from '@/src/components/layout/WhatsAppFAB'
 
 export const metadata: Metadata = {
-  title: 'Página no encontrada | SIL',
+  title: 'Página no encontrada',
 }
 
 export default function NotFound() {

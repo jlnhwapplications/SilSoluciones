@@ -4,22 +4,41 @@ import Footer from '@/src/components/layout/Footer'
 import WhatsAppFAB from '@/src/components/layout/WhatsAppFAB'
 import ClientLogos from '@/src/components/sections/ClientLogos'
 import CTABand from '@/src/components/sections/CTABand'
+import CaseStudyCard from '@/src/components/sections/CaseStudyCard'
+import { cases } from '@/src/lib/cases-data'
+
+const SITE_URL = 'https://silsolucionesindustriales.com'
+
+const DESCRIPTION =
+  'Consultoría logística desde San Nicolás para el corredor industrial bonaerense: +80% de capacidad en Pontec, inventario confiable del 56% al 99% en Pronto.'
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE_URL },
+    { '@type': 'ListItem', position: 2, name: 'Casos', item: `${SITE_URL}/casos` },
+  ],
+}
 
 export const metadata: Metadata = {
-  title: 'Casos de éxito en logística y operaciones | SIL',
-  description:
-    'Empresas que confían en SIL para ordenar su stock, su logística y sus procesos operativos. Casos de implementación en PyMEs argentinas.',
-  alternates: { canonical: 'https://silsolucionesindustriales.com/casos' },
+  title: 'Casos de éxito en logística y depósitos',
+  description: DESCRIPTION,
+  alternates: { canonical: `${SITE_URL}/casos` },
   openGraph: {
-    title: 'Casos | SIL — Soluciones Industriales y Logísticas',
-    description: 'Empresas que confían en SIL para ordenar su operación.',
-    url: 'https://silsolucionesindustriales.com/casos',
+    title: 'Casos de éxito en logística y depósitos | SIL — Soluciones Industriales y Logísticas',
+    description: DESCRIPTION,
+    url: `${SITE_URL}/casos`,
   },
 }
 
 export default function CasosPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <Navbar />
       <main>
         {/* Hero */}
@@ -83,50 +102,28 @@ export default function CasosPage() {
               </em>
             </h1>
             <p style={{ fontSize: 'clamp(15px,1.2vw,17px)', color: 'rgba(255,255,255,0.7)', lineHeight: 1.65, maxWidth: '540px' }}>
-              Cada proyecto empieza en el depósito y termina con un indicador que se mueve. Pronto vas a
-              poder leer cómo lo hicimos en cada empresa.
+              Cada proyecto empieza en el depósito y termina con un indicador que se mueve. Estos son
+              cuatro de ellos.
             </p>
           </div>
         </section>
 
         <ClientLogos />
 
-        {/* Placeholder for case studies */}
-        <section style={{ background: 'var(--light)', paddingBlock: 'clamp(64px,8vw,96px)' }}>
-          <div className="container-sil" style={{ maxWidth: '640px', textAlign: 'center' }}>
-            <span
-              style={{
-                display: 'inline-block',
-                fontFamily: 'var(--font-jetbrains)',
-                fontSize: '11px',
-                fontWeight: 500,
-                letterSpacing: '0.12em',
-                textTransform: 'uppercase',
-                color: '#102028',
-                background: 'var(--yellow)',
-                borderRadius: '999px',
-                padding: '4px 12px',
-                marginBottom: '20px',
-              }}
-            >
-              Próximamente
-            </span>
-            <h2
-              style={{
-                fontFamily: 'var(--font-sora)',
-                fontWeight: 700,
-                fontSize: 'clamp(1.5rem,2.8vw,2rem)',
-                color: 'var(--dark)',
-                letterSpacing: '-0.025em',
-                marginBottom: '12px',
-              }}
-            >
-              Estamos documentando nuestros casos
+        {/* Case studies */}
+        <section
+          aria-labelledby="casos-lista-title"
+          style={{ background: 'var(--light)', paddingBlock: 'clamp(64px,8vw,96px)' }}
+        >
+          <div className="container-sil">
+            <h2 id="casos-lista-title" className="sr-only">
+              Casos de clientes
             </h2>
-            <p style={{ fontSize: '15px', color: 'var(--ink-soft)', lineHeight: 1.65 }}>
-              Mientras tanto, contanos cómo está tu operación y te mostramos cómo trabajamos con
-              empresas parecidas a la tuya.
-            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(24px,4vw,40px)' }}>
+              {cases.map((c) => (
+                <CaseStudyCard key={c.id} study={c} />
+              ))}
+            </div>
           </div>
         </section>
 

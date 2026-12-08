@@ -19,7 +19,7 @@ export async function generateMetadata(
   const service = getServiceBySlug(slug)
   if (!service) return {}
   return {
-    title: `${service.title} para PyMEs | SIL — Soluciones Industriales y Logísticas`,
+    title: `${service.title} para PyMEs`,
     description: service.description,
     alternates: { canonical: `https://silsolucionesindustriales.com/servicios/${slug}` },
     openGraph: {
@@ -199,7 +199,7 @@ export default async function ServicePage(
               </ul>
             </div>
 
-            {/* Duration + CTA card */}
+            {/* CTA card (no per-service duration: see services-data.ts) */}
             <div
               style={{
                 background: 'var(--light)',
@@ -208,34 +208,6 @@ export default async function ServicePage(
                 border: '1px solid var(--line)',
               }}
             >
-              {service.duration && (
-                <>
-                  <p
-                    style={{
-                      fontFamily: 'var(--font-jetbrains)',
-                      fontSize: '11px',
-                      color: 'var(--petrol)',
-                      letterSpacing: '0.14em',
-                      textTransform: 'uppercase',
-                      marginBottom: '8px',
-                    }}
-                  >
-                    Duración estimada
-                  </p>
-                  <p
-                    style={{
-                      fontFamily: 'var(--font-sora)',
-                      fontWeight: 700,
-                      fontSize: '2rem',
-                      color: 'var(--dark)',
-                      letterSpacing: '-0.025em',
-                      marginBottom: '24px',
-                    }}
-                  >
-                    {service.duration}
-                  </p>
-                </>
-              )}
               <p
                 style={{
                   fontSize: '14px',

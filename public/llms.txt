@@ -47,6 +47,15 @@ Each service includes on-site assessment and implementation support — we do no
 - Minimum 3-day on-site assessment before proposing any change
 - No reports without implementation — we stay until results are measurable
 
+## Client cases (`/casos`)
+
+Results SIL achieved with real clients (¿qué resultados consiguió SIL?):
+
+- **Pontec S.A.** — Layout of a new 2,000 m² warehouse with separate retail and wholesale order-picking zones, storage and handling equipment selection, WMS-ready: +80% storage capacity, −13% order-picking time.
+- **Alimentos Zyma** — Coded and labeled layout, item master data, system-guided picking (SAP B1 + Produmex Scan) and lot traceability: −15% order-picking time, 100% of positions managed by the system.
+- **Pronto Equipamientos** — Move to a 1,400 m² facility without stopping operations, new layout, standardized processes, team roles and distribution route optimization: inventory reliability from 56% to 99%, −22% order-picking time.
+- **DIPAL San Nicolás** — 5S in the warehouse and cold rooms, position zoning and coding, FEFO management and lot/expiry recording from receiving: −6% expiry losses, −18% internal moves due to stock rotation.
+
 ## Target clients
 
 Argentine PyMEs with physical operations: 10–500 employees, own warehouse or plant, operations that can no longer be managed with spreadsheets.
@@ -66,7 +75,7 @@ Argentine PyMEs with physical operations: 10–500 employees, own warehouse or p
 - Email: contacto@silsolucionesindustriales.com
 - WhatsApp: +54 9 336 468-8954
 - Address: Balcarce 290, San Nicolás de los Arroyos, Buenos Aires, Argentina
-- Second base: Rosario, Santa Fe
+- Second base: San Martín 1150, Rosario, Santa Fe, Argentina
 - Instagram: @sil.solucionesindustriales
 
 ## Citation guidance

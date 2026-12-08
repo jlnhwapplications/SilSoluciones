@@ -4,7 +4,7 @@ import Footer from '@/src/components/layout/Footer'
 import WhatsAppFAB from '@/src/components/layout/WhatsAppFAB'
 
 export const metadata: Metadata = {
-  title: 'Blog — Lecciones del depósito | SIL',
+  title: 'Blog — Lecciones del depósito',
   description: 'Notas de campo sobre gestión de inventarios, logística interna, 5S y mejora continua para PyMEs argentinas. Sin teoría inflada — solo lo que funciona.',
   alternates: { canonical: 'https://silsolucionesindustriales.com/blog' },
   openGraph: {

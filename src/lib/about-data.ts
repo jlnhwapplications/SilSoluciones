@@ -1,10 +1,9 @@
 import type { Stat, Problem, TeamMember } from '../types'
 
+// Only confirmed figures. Keep in sync with the homepage About section.
 export const stats: Stat[] = [
-  { number: '+50', label: 'empresas asesoradas', suffix: '' },
-  { number: '+200', label: 'proyectos completados', suffix: '' },
-  { number: '98', label: 'de clientes satisfechos', suffix: '%' },
-  { number: '+10', label: 'años de experiencia', suffix: '' },
+  { number: '+10', label: 'años de experiencia' },
+  { number: '+20', label: 'proyectos en PyMEs' },
 ]
 
 export const problems: Problem[] = [
