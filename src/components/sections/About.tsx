@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { motion, useReducedMotion } from 'framer-motion'
-import { fadeUp, fadeLeft, staggerContainer, viewport } from '@/src/lib/motion'
+import { fadeUp, fadeLeft, staggerContainer, viewport, safeVariants } from '@/src/lib/motion'
 
 const DIFF_CARDS = [
   {
@@ -18,7 +18,7 @@ const DIFF_CARDS = [
   },
   {
     num: '02',
-    title: 'IA aplicada, no por moda',
+    title: 'IA aplicada',
     desc: 'Usamos IA donde acelera al equipo, no como producto.',
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -48,51 +48,37 @@ const DIFF_CARDS = [
   },
 ]
 
-const STATS = [
-  {
-    label: 'en operaciones',
-    value: '+10',
-    unit: 'años',
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="10" />
-        <polyline points="12 6 12 12 16 14" />
-      </svg>
-    ),
-  },
-  {
-    label: 'en PyMEs',
-    value: '+20',
-    unit: 'proyectos',
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-        <circle cx="12" cy="10" r="3" />
-      </svg>
-    ),
-  },
-  {
-    label: '',
-    value: 'San Nicolás',
-    unit: '· BA',
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-        <circle cx="12" cy="10" r="3" />
-      </svg>
-    ),
-  },
-  {
-    label: '',
-    value: 'UTN ·',
-    unit: 'Ing. Industrial',
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-        <path d="M6 12v5c3 3 9 3 12 0v-5" />
-      </svg>
-    ),
-  },
+const ICON_CLOCK = (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="10" />
+    <polyline points="12 6 12 12 16 14" />
+  </svg>
+)
+
+const ICON_BRIEFCASE = (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="2" y="7" width="20" height="14" rx="2" />
+    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+    <path d="M2 13h20" />
+  </svg>
+)
+
+const ICON_PIN = (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+    <circle cx="12" cy="10" r="3" />
+  </svg>
+)
+
+type CredentialItem =
+  | { kind: 'figure'; icon: React.ReactNode; value: string; unit: string; caption: string }
+  | { kind: 'place'; icon: React.ReactNode; value: string; caption: string }
+
+const STATS: CredentialItem[] = [
+  { kind: 'figure', icon: ICON_CLOCK, value: '+10', unit: 'años', caption: 'En operaciones' },
+  { kind: 'figure', icon: ICON_BRIEFCASE, value: '+20', unit: 'proyectos', caption: 'En PyMEs' },
+  { kind: 'place', icon: ICON_PIN, value: 'San Nicolás', caption: 'Buenos Aires' },
+  { kind: 'place', icon: ICON_PIN, value: 'Rosario', caption: 'Santa Fe' },
 ]
 
 export default function About() {
@@ -119,7 +105,40 @@ export default function About() {
         }
         @media (min-width: 640px) {
           .about-diff-grid { grid-template-columns: repeat(3,1fr) !important; }
-          .about-stats-grid { grid-template-columns: repeat(4,1fr) !important; }
+          /* Two lines tall, so descriptions share a baseline across the row */
+          .about-diff-title { min-height: 2.6em; }
+          /* Subgrid: the title row matches the tallest title in the row,
+             so descriptions align even when a title wraps to 3 lines. */
+          @supports (grid-template-rows: subgrid) {
+            .about-diff-grid { grid-template-rows: auto auto auto; row-gap: 0 !important; }
+            .about-diff-card { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-content: start; }
+          }
+        }
+
+        /* Credentials strip: 4 columns, 2x2 when the strip itself is narrow
+           (phones, and the squeezed About column around 900-1150px). */
+        .about-stats { container-type: inline-size; }
+        .about-stats-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .about-stat {
+          min-width: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 4px;
+          padding: 8px 16px;
+        }
+        .about-stat + .about-stat { border-left: 1px solid rgba(17,43,54,0.12); }
+        @container (max-width: 559px) {
+          .about-stats-grid { grid-template-columns: repeat(2, 1fr); }
+          .about-stat:nth-child(odd) { border-left: none; }
+          .about-stat:nth-child(n+3) {
+            border-top: 1px solid rgba(17,43,54,0.12);
+            margin-top: 8px;
+            padding-top: 16px;
+          }
         }
       `}</style>
 
@@ -134,7 +153,7 @@ export default function About() {
       >
         {/* ── LEFT: Profile Card ── */}
         <motion.div
-          variants={reduced ? undefined : fadeLeft}
+          variants={safeVariants(fadeLeft, reduced)}
           initial="hidden"
           whileInView="visible"
           viewport={viewport}
@@ -257,30 +276,51 @@ export default function About() {
               >
                 MG
               </div>
-              {/* Name + title */}
-              <div>
+              {/* Name + degree + role — the degree carries the emphasis */}
+              <div
+                style={{
+                  minWidth: 0,
+                  textShadow: '0 1px 4px rgba(0,0,0,0.45), 0 0 16px rgba(0,0,0,0.20)',
+                }}
+              >
                 <div
                   style={{
                     fontFamily: 'var(--font-sora)',
                     fontWeight: 700,
-                    fontSize: '13px',
-                    color: '#fff',
-                    lineHeight: 1.3,
+                    fontSize: 'clamp(0.9rem, 1.6vw, 1.05rem)',
+                    color: 'var(--light)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.02em',
+                    lineHeight: 1.25,
                   }}
                 >
-                  MARTÍN GONZÁLEZ RAGOLÍA
+                  Martín González Ragolía
                 </div>
                 <div
                   style={{
-                    fontFamily: 'var(--font-jetbrains)',
-                    fontSize: '10px',
-                    color: 'rgba(255,255,255,0.55)',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.06em',
-                    marginTop: '2px',
+                    fontFamily: 'var(--font-sora)',
+                    fontWeight: 600,
+                    fontSize: 'clamp(0.82rem, 1.4vw, 0.95rem)',
+                    color: 'var(--yellow)',
+                    lineHeight: 1.3,
+                    marginTop: '3px',
                   }}
                 >
-                  ING. INDUSTRIAL · FOUNDER
+                  Ingeniero Industrial
+                </div>
+                <div
+                  style={{
+                    fontFamily: 'var(--font-inter)',
+                    fontWeight: 400,
+                    fontSize: '0.78rem',
+                    color: 'rgba(241,246,244,0.6)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.08em',
+                    lineHeight: 1.3,
+                    marginTop: '3px',
+                  }}
+                >
+                  Fundador de SIL
                 </div>
               </div>
             </div>
@@ -289,14 +329,14 @@ export default function About() {
 
         {/* ── RIGHT: Content ── */}
         <motion.div
-          variants={reduced ? undefined : staggerContainer}
+          variants={safeVariants(staggerContainer, reduced)}
           initial="hidden"
           whileInView="visible"
           viewport={viewport}
         >
           {/* Eyebrow */}
           <motion.div
-            variants={reduced ? undefined : fadeUp}
+            variants={safeVariants(fadeUp, reduced)}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -315,7 +355,7 @@ export default function About() {
 
           {/* H2 */}
           <motion.h2
-            variants={reduced ? undefined : fadeUp}
+            variants={safeVariants(fadeUp, reduced)}
             style={{ marginBottom: '20px', lineHeight: 1.08 }}
           >
             <span
@@ -347,7 +387,7 @@ export default function About() {
 
           {/* Lead paragraph */}
           <motion.p
-            variants={reduced ? undefined : fadeUp}
+            variants={safeVariants(fadeUp, reduced)}
             style={{
               fontSize: 'clamp(15px,1.4vw,17px)',
               color: 'var(--dark)',
@@ -375,7 +415,7 @@ export default function About() {
 
           {/* Body paragraph */}
           <motion.p
-            variants={reduced ? undefined : fadeUp}
+            variants={safeVariants(fadeUp, reduced)}
             style={{
               fontSize: '15px',
               color: 'var(--ink-soft)',
@@ -390,7 +430,7 @@ export default function About() {
 
           {/* Differentiator cards */}
           <motion.div
-            variants={reduced ? undefined : fadeUp}
+            variants={safeVariants(fadeUp, reduced)}
             className="about-diff-grid"
             style={{
               display: 'grid',
@@ -402,6 +442,7 @@ export default function About() {
             {DIFF_CARDS.map(({ num, title, desc, icon }) => (
               <div
                 key={num}
+                className="about-diff-card"
                 style={{
                   background: '#fff',
                   border: '1px solid var(--line)',
@@ -423,7 +464,8 @@ export default function About() {
                   </span>
                 </div>
                 {/* Title */}
-                <div
+                <h3
+                  className="about-diff-title"
                   style={{
                     fontFamily: 'var(--font-sora)',
                     fontWeight: 600,
@@ -435,7 +477,7 @@ export default function About() {
                   }}
                 >
                   {title}
-                </div>
+                </h3>
                 {/* Desc */}
                 <div
                   style={{
@@ -453,7 +495,8 @@ export default function About() {
 
           {/* Credentials strip */}
           <motion.div
-            variants={reduced ? undefined : fadeUp}
+            variants={safeVariants(fadeUp, reduced)}
+            className="about-stats"
             style={{
               background: 'var(--surface)',
               borderRadius: '14px',
@@ -461,63 +504,59 @@ export default function About() {
               marginBottom: '24px',
             }}
           >
-            <div
-              className="about-stats-grid"
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(2,1fr)',
-                gap: 0,
-              }}
-            >
-              {STATS.map(({ label, value, unit, icon }, i) => (
-                <div
-                  key={i}
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'flex-start',
-                    gap: '4px',
-                    padding: '8px 16px',
-                    borderLeft: i > 0 ? '1px solid rgba(17,43,54,0.12)' : undefined,
-                  }}
-                >
-                  <span style={{ color: 'var(--petrol)' }}>{icon}</span>
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px' }}>
+            <div className="about-stats-grid">
+              {STATS.map((item) => (
+                <div key={item.value} className="about-stat">
+                  <span style={{ color: 'var(--petrol)' }}>{item.icon}</span>
+                  {item.kind === 'figure' ? (
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.35rem', whiteSpace: 'nowrap' }}>
+                      <span
+                        style={{
+                          fontFamily: 'var(--font-sora)',
+                          fontWeight: 800,
+                          fontSize: '22px',
+                          color: 'var(--dark)',
+                          lineHeight: 1,
+                        }}
+                      >
+                        {item.value}
+                      </span>
+                      <span
+                        style={{
+                          fontFamily: 'var(--font-sora)',
+                          fontWeight: 400,
+                          fontSize: '13px',
+                          color: 'var(--ink-soft)',
+                        }}
+                      >
+                        {item.unit}
+                      </span>
+                    </div>
+                  ) : (
                     <span
                       style={{
                         fontFamily: 'var(--font-sora)',
                         fontWeight: 700,
-                        fontSize: '22px',
+                        fontSize: '18px',
                         color: 'var(--dark)',
-                        lineHeight: 1,
+                        lineHeight: 1.15,
+                        textWrap: 'balance',
                       }}
                     >
-                      {value}
-                    </span>
-                    <span
-                      style={{
-                        fontFamily: 'var(--font-sora)',
-                        fontWeight: 400,
-                        fontSize: '13px',
-                        color: 'var(--ink-soft)',
-                      }}
-                    >
-                      {unit}
-                    </span>
-                  </div>
-                  {label && (
-                    <span
-                      style={{
-                        fontFamily: 'var(--font-jetbrains)',
-                        fontSize: '10px',
-                        color: 'var(--ink-soft)',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.08em',
-                      }}
-                    >
-                      {label}
+                      {item.value}
                     </span>
                   )}
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.7rem',
+                      color: 'var(--ink-soft)',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.1em',
+                    }}
+                  >
+                    {item.caption}
+                  </span>
                 </div>
               ))}
             </div>
@@ -525,11 +564,11 @@ export default function About() {
 
           {/* CTA row */}
           <motion.div
-            variants={reduced ? undefined : fadeUp}
+            variants={safeVariants(fadeUp, reduced)}
             style={{
               display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
+              flexDirection: 'column',
+              alignItems: 'flex-start',
               gap: '12px',
             }}
           >
@@ -539,15 +578,11 @@ export default function About() {
                 <path d="M5 12h14M13 5l7 7-7 7" />
               </svg>
             </a>
-            <a href="#biografia" className="btn btn-secondary" style={{ fontSize: '15px', padding: '14px 28px' }}>
-              Leer biografía completa
-            </a>
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
-                marginLeft: '4px',
               }}
             >
               <span

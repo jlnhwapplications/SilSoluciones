@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useReducedMotion } from 'framer-motion'
-import { fadeUp, staggerContainer, viewport } from '@/src/lib/motion'
+import { fadeUp, staggerContainer, viewport, safeVariants } from '@/src/lib/motion'
 
 const WA_URL = 'https://wa.me/543364688954?text=' + encodeURIComponent('Hola, me gustaría agendar un diagnóstico gratuito de mi operación.')
 
@@ -34,13 +34,13 @@ export default function CTABand() {
       <motion.div
         className="container-sil"
         style={{ position: 'relative', maxWidth: '760px', marginInline: 'auto' }}
-        variants={reduced ? undefined : staggerContainer}
+        variants={safeVariants(staggerContainer, reduced)}
         initial="hidden"
         whileInView="visible"
         viewport={viewport}
       >
         <motion.h2
-          variants={reduced ? undefined : fadeUp}
+          variants={safeVariants(fadeUp, reduced)}
           style={{
             fontFamily: 'var(--font-sora)',
             fontWeight: 700,
@@ -65,7 +65,7 @@ export default function CTABand() {
         </motion.h2>
 
         <motion.p
-          variants={reduced ? undefined : fadeUp}
+          variants={safeVariants(fadeUp, reduced)}
           style={{
             color: 'rgba(255,255,255,0.7)',
             margin: '24px auto 36px',
@@ -79,7 +79,7 @@ export default function CTABand() {
         </motion.p>
 
         <motion.div
-          variants={reduced ? undefined : fadeUp}
+          variants={safeVariants(fadeUp, reduced)}
           className="flex flex-wrap gap-4 justify-center"
         >
           <a href="#contacto" className="btn btn-primary">

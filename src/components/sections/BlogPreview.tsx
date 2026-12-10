@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
-import { fadeUp, staggerContainer, viewport } from '@/src/lib/motion'
+import { fadeUp, staggerContainer, viewport, safeVariants } from '@/src/lib/motion'
 
 const POSTS = [
   {
@@ -58,14 +58,14 @@ export default function BlogPreview() {
           }}
         >
           <motion.div
-            variants={reduced ? undefined : staggerContainer}
+            variants={safeVariants(staggerContainer, reduced)}
             initial="hidden"
             whileInView="visible"
             viewport={viewport}
             style={{ maxWidth: '560px' }}
           >
             <motion.div
-              variants={reduced ? undefined : fadeUp}
+              variants={safeVariants(fadeUp, reduced)}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -82,7 +82,7 @@ export default function BlogPreview() {
               Blog · Operación
             </motion.div>
             <motion.h2
-              variants={reduced ? undefined : fadeUp}
+              variants={safeVariants(fadeUp, reduced)}
               style={{
                 fontFamily: 'var(--font-sora)',
                 fontWeight: 700,
@@ -97,7 +97,7 @@ export default function BlogPreview() {
               Lecciones del depósito.
             </motion.h2>
             <motion.p
-              variants={reduced ? undefined : fadeUp}
+              variants={safeVariants(fadeUp, reduced)}
               style={{ fontSize: 'clamp(15px,1.2vw,17px)', color: 'var(--ink-soft)', lineHeight: 1.6 }}
             >
               Notas cortas de campo. Sin teoría inflada — solo lo que funciona cuando hay producto en la rampa.
@@ -108,7 +108,7 @@ export default function BlogPreview() {
           <motion.a
             href="/blog"
             className="btn btn-secondary btn-sm hidden md:inline-flex"
-            variants={reduced ? undefined : fadeUp}
+            variants={safeVariants(fadeUp, reduced)}
             initial="hidden"
             whileInView="visible"
             viewport={viewport}
@@ -122,7 +122,7 @@ export default function BlogPreview() {
 
         {/* Cards grid */}
         <motion.div
-          variants={reduced ? undefined : staggerContainer}
+          variants={safeVariants(staggerContainer, reduced)}
           initial="hidden"
           whileInView="visible"
           viewport={viewport}
@@ -135,7 +135,7 @@ export default function BlogPreview() {
           {POSTS.map((post) => (
             <motion.article
               key={post.slug}
-              variants={reduced ? undefined : fadeUp}
+              variants={safeVariants(fadeUp, reduced)}
               style={{
                 background: '#fff',
                 borderRadius: '20px',

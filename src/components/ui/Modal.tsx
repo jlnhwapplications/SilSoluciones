@@ -2,7 +2,7 @@
 
 import { useEffect, useCallback } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { overlayVariants, modalVariants } from '@/src/lib/motion'
+import { overlayVariants, modalVariants, safeVariants } from '@/src/lib/motion'
 import type { Service } from '@/src/types'
 
 // ── Generic Modal shell ───────────────────────────────────────────────────────
@@ -42,7 +42,7 @@ export function ModalShell({ open, onClose, children, label }: ModalShellProps) 
           {/* Backdrop */}
           <motion.div
             key="backdrop"
-            variants={reduced ? undefined : overlayVariants}
+            variants={safeVariants(overlayVariants, reduced)}
             initial="hidden"
             animate="visible"
             exit="exit"
@@ -60,7 +60,7 @@ export function ModalShell({ open, onClose, children, label }: ModalShellProps) 
           >
             <motion.div
               key="panel"
-              variants={reduced ? undefined : modalVariants}
+              variants={safeVariants(modalVariants, reduced)}
               initial="hidden"
               animate="visible"
               exit="exit"
@@ -182,21 +182,8 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
             }}
             className="px-6 py-5 overflow-y-auto flex-1"
           >
-            {/* Entregables */}
+            {/* Deliverables (pills, no heading) */}
             <div style={{ marginBottom: timeline ? '24px' : 0 }}>
-              <div className="flex items-center justify-between gap-4 mb-3">
-                <span
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '10px',
-                    letterSpacing: '0.12em',
-                    color: 'rgba(255,255,255,0.45)',
-                  }}
-                  className="uppercase"
-                >
-                  ENTREGABLES
-                </span>
-              </div>
               <ul className="flex flex-wrap gap-2">
                 {service.deliverables.map((d) => (
                   <li

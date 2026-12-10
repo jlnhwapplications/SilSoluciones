@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useReducedMotion } from 'framer-motion'
-import { fadeLeft, fadeRight, fadeUp, scaleUp, staggerContainer, viewport } from '@/src/lib/motion'
+import { fadeLeft, fadeRight, fadeUp, scaleUp, staggerContainer, viewport, safeVariants } from '@/src/lib/motion'
 
 type Row = { icon: React.ReactNode; title: string; subtitle: string; metric?: string }
 
@@ -127,7 +127,7 @@ export default function Problems() {
 
         {/* ── Header ── */}
         <motion.div
-          variants={reduced ? undefined : staggerContainer}
+          variants={safeVariants(staggerContainer, reduced)}
           initial="hidden"
           whileInView="visible"
           viewport={viewport}
@@ -135,7 +135,7 @@ export default function Problems() {
         >
           {/* Eyebrow */}
           <motion.div
-            variants={reduced ? undefined : fadeUp}
+            variants={safeVariants(fadeUp, reduced)}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -154,7 +154,7 @@ export default function Problems() {
 
           {/* H2 */}
           <motion.h2
-            variants={reduced ? undefined : fadeUp}
+            variants={safeVariants(fadeUp, reduced)}
             style={{
               fontFamily: 'var(--font-sora)',
               fontWeight: 700,
@@ -173,7 +173,7 @@ export default function Problems() {
 
           {/* Subtext */}
           <motion.p
-            variants={reduced ? undefined : fadeUp}
+            variants={safeVariants(fadeUp, reduced)}
             style={{
               fontSize: 'clamp(15px,1.2vw,17px)',
               color: 'rgba(255,255,255,0.7)',
@@ -194,7 +194,7 @@ export default function Problems() {
         >
           {/* LEFT panel */}
           <motion.div
-            variants={reduced ? undefined : fadeLeft}
+            variants={safeVariants(fadeLeft, reduced)}
             initial="hidden"
             whileInView="visible"
             viewport={viewport}
@@ -316,7 +316,7 @@ export default function Problems() {
             }}
           >
             <motion.div
-              variants={reduced ? undefined : scaleUp}
+              variants={safeVariants(scaleUp, reduced)}
               initial="hidden"
               whileInView="visible"
               viewport={viewport}
@@ -332,7 +332,7 @@ export default function Problems() {
             style={{ marginBlock: -10, zIndex: 10, position: 'relative' }}
           >
             <motion.div
-              variants={reduced ? undefined : scaleUp}
+              variants={safeVariants(scaleUp, reduced)}
               initial="hidden"
               whileInView="visible"
               viewport={viewport}
@@ -344,7 +344,7 @@ export default function Problems() {
 
           {/* RIGHT panel */}
           <motion.div
-            variants={reduced ? undefined : fadeRight}
+            variants={safeVariants(fadeRight, reduced)}
             initial="hidden"
             whileInView="visible"
             viewport={viewport}
@@ -459,7 +459,7 @@ export default function Problems() {
         {/* ── Footer bar ── */}
         <motion.div
           className="sil-footer-bar"
-          variants={reduced ? undefined : fadeUp}
+          variants={safeVariants(fadeUp, reduced)}
           initial="hidden"
           whileInView="visible"
           viewport={viewport}

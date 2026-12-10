@@ -28,6 +28,7 @@ Stack: Next.js 15 (App Router) + TypeScript + Tailwind CSS 4 + Framer Motion 11 
 - Text shadow on glass: `text-shadow: 0 1px 4px rgba(0,0,0,0.45), 0 0 16px rgba(0,0,0,0.20)`
 - Wrap Framer Motion with `useReducedMotion()` — never animate without this check
 - `viewport={{ once: true, margin: "-60px" }}` on all `whileInView` calls
+- Reduced motion: `variants={safeVariants(fadeUp, reduced)}` (from `src/lib/motion.ts`) — NEVER `variants={reduced ? undefined : fadeUp}`. The server always renders the `hidden` state; dropping variants on the client leaves content invisible (opacity 0) for reduced-motion users. For inline `initial`/`animate`, keep them identical and pass `transition={reduced ? instantTransition : …}`. Disable CSS keyframe loops with a `@media (prefers-reduced-motion: reduce)` rule, not a JS branch.
 - TypeScript for everything — no `any` types
 
 ## Folder structure

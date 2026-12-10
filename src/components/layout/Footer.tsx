@@ -2,11 +2,11 @@ import Link from 'next/link'
 
 const NAV_LINKS = [
   { label: 'Inicio', href: '/' },
-  { label: 'Servicios', href: '/#servicios' },
+  { label: 'Servicios', href: '/servicios' },
   { label: 'Acerca de', href: '/#acerca' },
   { label: 'Casos', href: '/casos' },
   { label: 'Blog', href: '/#blog' },
-  { label: 'Contacto', href: '/#contacto' },
+  { label: 'Contacto', href: '/contacto' },
 ] as const
 
 export default function Footer() {
@@ -274,22 +274,6 @@ export default function Footer() {
             className="hover:text-white/70"
           >
             Privacidad
-          </Link>
-          <Link
-            href="/terminos"
-            style={{
-              fontSize: '12px',
-              color: 'rgba(255,255,255,0.4)',
-              fontFamily: 'var(--font-jetbrains)',
-              letterSpacing: '0.04em',
-              minHeight: '44px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              transition: 'color 0.2s',
-            }}
-            className="hover:text-white/70"
-          >
-            Términos
           </Link>
         </div>
       </div>

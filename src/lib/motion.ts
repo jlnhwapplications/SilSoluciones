@@ -120,5 +120,34 @@ export const toastVariants: Variants = {
   },
 }
 
+// ── Reduced motion ────────────────────────────────────────────────────────────
+//
+// useReducedMotion() is null during server rendering, so the HTML always ships
+// each element's `hidden` state (opacity: 0). React does not patch style
+// mismatches on hydration, so the client must still drive every element to
+// `visible`. NEVER pass `variants={undefined}` for reduced motion: nothing
+// would animate and the server's opacity: 0 would stick, hiding the content.
+//
+// Instead keep the same states and drop the timing: framer skips a
+// { duration: 0, delay: 0 } animation and applies the final values at once.
+
+/** Instant transition: no movement, no fade, no stagger. */
+export const instantTransition: Transition = {
+  duration: 0,
+  delay: 0,
+  staggerChildren: 0,
+  delayChildren: 0,
+}
+
+/** Usage: `variants={safeVariants(fadeUp, reduced)}` with `reduced = useReducedMotion()`. */
+export function safeVariants(variants: Variants, reduced: boolean | null): Variants {
+  if (!reduced) return variants
+  const instant: Variants = {}
+  for (const [state, target] of Object.entries(variants)) {
+    instant[state] = typeof target === 'function' ? target : { ...target, transition: instantTransition }
+  }
+  return instant
+}
+
 // Standard viewport config used on all whileInView calls
 export const viewport = { once: true, margin: '-60px' } as const

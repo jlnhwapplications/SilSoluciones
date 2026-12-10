@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
-import { fadeUp, staggerContainer, viewport } from '@/src/lib/motion'
+import { fadeUp, staggerContainer, viewport, safeVariants } from '@/src/lib/motion'
 import { ServiceModal } from '@/src/components/ui/Modal'
 import { services } from '@/src/lib/services-data'
 import type { Service, ServiceId } from '@/src/types'
@@ -100,14 +100,14 @@ export default function Services() {
         <div className="container-sil">
           {/* ── Header ── */}
           <motion.div
-            variants={reduced ? undefined : staggerContainer}
+            variants={safeVariants(staggerContainer, reduced)}
             initial="hidden"
             whileInView="visible"
             viewport={viewport}
             style={{ maxWidth: '680px', marginBottom: '48px' }}
           >
             <motion.div
-              variants={reduced ? undefined : fadeUp}
+              variants={safeVariants(fadeUp, reduced)}
               style={{
                 fontFamily: 'var(--font-jetbrains)',
                 fontSize: '11px',
@@ -125,7 +125,7 @@ export default function Services() {
             </motion.div>
 
             <motion.h2
-              variants={reduced ? undefined : fadeUp}
+              variants={safeVariants(fadeUp, reduced)}
               style={{
                 fontFamily: 'var(--font-sora)',
                 fontWeight: 700,
@@ -144,7 +144,7 @@ export default function Services() {
             </motion.h2>
 
             <motion.p
-              variants={reduced ? undefined : fadeUp}
+              variants={safeVariants(fadeUp, reduced)}
               style={{ fontSize: 'clamp(14px,1.1vw,16px)', color: 'var(--ink-soft)', lineHeight: 1.6 }}
             >
               No creemos en soluciones estándar. Cada empresa tiene su nivel de madurez operativa, su
@@ -154,7 +154,7 @@ export default function Services() {
 
           {/* ── Card grid ── */}
           <motion.div
-            variants={reduced ? undefined : staggerContainer}
+            variants={safeVariants(staggerContainer, reduced)}
             initial="hidden"
             whileInView="visible"
             viewport={viewport}
@@ -163,7 +163,7 @@ export default function Services() {
             {services.map((service, i) => (
               <motion.div
                 key={service.id}
-                variants={reduced ? undefined : fadeUp}
+                variants={safeVariants(fadeUp, reduced)}
                 className={`flex ${placementClass(i)}`}
               >
                 <ServiceCard service={service} onOpen={() => setActiveId(service.id)} />
@@ -292,19 +292,7 @@ function ServiceCard({ service, onOpen }: { service: Service; onOpen: () => void
         {service.description}
       </p>
 
-      {/* Entregables */}
-      <p
-        style={{
-          fontFamily: 'var(--font-jetbrains)',
-          fontSize: '10px',
-          color: 'var(--ink-soft)',
-          letterSpacing: '0.12em',
-          textTransform: 'uppercase',
-          marginBottom: '10px',
-        }}
-      >
-        Entregables
-      </p>
+      {/* Deliverables (no heading: the petrol bullets set them apart) */}
       <ul style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '24px' }}>
         {service.deliverables.map((d) => (
           <li
@@ -322,32 +310,6 @@ function ServiceCard({ service, onOpen }: { service: Service; onOpen: () => void
 
       {/* Bottom slot — pinned so card bottoms align across a row */}
       <div style={{ marginTop: 'auto' }}>
-        {service.metric && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'baseline',
-              gap: '8px',
-              paddingTop: '16px',
-              marginBottom: '16px',
-              borderTop: '1px dashed rgba(17,43,54,0.14)',
-            }}
-          >
-            <span
-              style={{
-                fontFamily: 'var(--font-sora)',
-                fontWeight: 700,
-                fontSize: '28px',
-                letterSpacing: '-0.03em',
-                color: 'var(--dark)',
-                lineHeight: 1,
-              }}
-            >
-              {service.metric.value}
-            </span>
-            <span style={{ fontSize: '13px', color: 'var(--ink-soft)', lineHeight: 1.3 }}>{service.metric.label}</span>
-          </div>
-        )}
         <span
           aria-hidden="true"
           style={{ fontFamily: 'var(--font-sora)', fontWeight: 600, fontSize: '13px', color: 'var(--petrol)' }}
