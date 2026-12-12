@@ -42,11 +42,6 @@ export type ServiceId =
   | 'implementacion-5s'
   | 'patentamiento'
 
-export interface ServiceMetric {
-  value: string
-  label: string
-}
-
 export interface Service {
   id: ServiceId
   number: string
@@ -56,7 +51,6 @@ export interface Service {
   lead: string
   bullets: string[]
   deliverables: string[]
-  metric?: ServiceMetric
   slug: ServiceId
   timeline?: TimelineStep[]
 }

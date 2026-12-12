@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useReducedMotion } from 'framer-motion'
-import { fadeUp, staggerContainer, viewport } from '@/src/lib/motion'
+import { fadeUp, staggerContainer, viewport, safeVariants } from '@/src/lib/motion'
 
 const STEPS = [
   {
@@ -51,14 +51,14 @@ export default function HowWeWork() {
       <div className="container-sil">
         {/* Section head */}
         <motion.div
-          variants={reduced ? undefined : staggerContainer}
+          variants={safeVariants(staggerContainer, reduced)}
           initial="hidden"
           whileInView="visible"
           viewport={viewport}
           style={{ maxWidth: '560px', marginInline: 'auto', textAlign: 'center', marginBottom: '56px' }}
         >
           <motion.div
-            variants={reduced ? undefined : fadeUp}
+            variants={safeVariants(fadeUp, reduced)}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -75,7 +75,7 @@ export default function HowWeWork() {
             Cómo trabajamos
           </motion.div>
           <motion.h2
-            variants={reduced ? undefined : fadeUp}
+            variants={safeVariants(fadeUp, reduced)}
             style={{
               fontFamily: 'var(--font-sora)',
               fontWeight: 700,
@@ -95,7 +95,7 @@ export default function HowWeWork() {
 
         {/* Stepper */}
         <motion.div
-          variants={reduced ? undefined : staggerContainer}
+          variants={safeVariants(staggerContainer, reduced)}
           initial="hidden"
           whileInView="visible"
           viewport={viewport}
@@ -109,7 +109,7 @@ export default function HowWeWork() {
           {STEPS.map(({ num, title, body, circleStyle }) => (
             <motion.div
               key={num}
-              variants={reduced ? undefined : fadeUp}
+              variants={safeVariants(fadeUp, reduced)}
               style={{
                 position: 'relative',
                 textAlign: 'center',

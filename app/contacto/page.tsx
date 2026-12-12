@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import Link from 'next/link'
 import Navbar from '@/src/components/layout/Navbar'
 import Footer from '@/src/components/layout/Footer'
 import WhatsAppFAB from '@/src/components/layout/WhatsAppFAB'
@@ -347,6 +348,17 @@ export default function ContactoPage() {
                   </svg>
                 )}
               </button>
+
+              <p style={{ fontSize: '12px', color: 'var(--ink-soft)', lineHeight: 1.5, margin: 0 }}>
+                Al enviar el formulario aceptás nuestra{' '}
+                <Link
+                  href="/privacidad"
+                  style={{ color: 'var(--petrol)', textDecoration: 'underline', textUnderlineOffset: '2px' }}
+                >
+                  política de privacidad
+                </Link>
+                .
+              </p>
             </form>
 
             {/* Contact info */}

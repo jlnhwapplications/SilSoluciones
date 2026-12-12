@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useReducedMotion } from 'framer-motion'
-import { fadeUp, staggerContainer } from '@/src/lib/motion'
+import { fadeUp, staggerContainer, safeVariants, instantTransition } from '@/src/lib/motion'
 
 const HEX_PATTERN = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'><g fill='none' stroke='%23ffffff' stroke-width='1'><path d='M30 0 L60 30 L30 60 L0 30 Z'/></g></svg>")`
 
@@ -19,6 +19,11 @@ export default function Hero() {
         @keyframes floatB {
           0%, 100% { transform: translateY(0px); }
           50%       { transform: translateY(8px); }
+        }
+        /* CSS, not JS: the server can't know the preference, and React keeps the
+           server-rendered animation style on hydration. */
+        @media (prefers-reduced-motion: reduce) {
+          .hero-metric-panel { animation: none !important; }
         }
       `}</style>
 
@@ -62,13 +67,13 @@ export default function Hero() {
         >
             {/* ── Left column — copy ── */}
             <motion.div
-              variants={reduced ? undefined : staggerContainer}
+              variants={safeVariants(staggerContainer, reduced)}
               initial="hidden"
               animate="visible"
             >
               {/* Eyebrow pill */}
               <motion.span
-                variants={reduced ? undefined : fadeUp}
+                variants={safeVariants(fadeUp, reduced)}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -94,7 +99,7 @@ export default function Hero() {
 
               {/* H1 */}
               <motion.h1
-                variants={reduced ? undefined : fadeUp}
+                variants={safeVariants(fadeUp, reduced)}
                 style={{
                   fontFamily: 'var(--font-sora)',
                   fontWeight: 700,
@@ -121,7 +126,7 @@ export default function Hero() {
 
               {/* Body */}
               <motion.p
-                variants={reduced ? undefined : fadeUp}
+                variants={safeVariants(fadeUp, reduced)}
                 style={{
                   fontSize: 'clamp(15px,1.3vw,18px)',
                   color: 'rgba(255,255,255,0.78)',
@@ -138,7 +143,7 @@ export default function Hero() {
 
               {/* CTAs */}
               <motion.div
-                variants={reduced ? undefined : fadeUp}
+                variants={safeVariants(fadeUp, reduced)}
                 className="flex flex-wrap gap-3"
                 style={{ marginBottom: '36px' }}
               >
@@ -153,7 +158,7 @@ export default function Hero() {
 
               {/* Trust badges */}
               <motion.div
-                variants={reduced ? undefined : fadeUp}
+                variants={safeVariants(fadeUp, reduced)}
                 className="flex flex-wrap gap-4"
               >
                 {['San Nicolás, BA', '+10 años en planta', 'PyMEs argentinas'].map((t) => (
@@ -192,7 +197,7 @@ export default function Hero() {
                 italicDesc="de inventario"
                 body="Promedio en clientes activos tras 120 días de implementación."
                 posStyle={{ top: 0, left: 0 }}
-                animName={reduced ? 'none' : 'floatA'}
+                animName="floatA"
                 animDelay="0s"
                 entryDelay={0.2}
                 reduced={reduced ?? false}
@@ -208,7 +213,7 @@ export default function Hero() {
                 italicDesc="operativa"
                 body="Mejora promedio de tiempos operativos, medida en planta después de la implementación."
                 posStyle={{ top: '225px', left: '80px' }}
-                animName={reduced ? 'none' : 'floatB'}
+                animName="floatB"
                 animDelay="0.3s"
                 entryDelay={0.4}
                 reduced={reduced ?? false}
@@ -247,9 +252,11 @@ function MetricPanel({
 }: MetricPanelProps) {
   return (
     <motion.div
-      initial={reduced ? false : { opacity: 0, y: 24 }}
+      className="hero-metric-panel"
+      // Same initial state on server and client; reduced motion only drops the timing
+      initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, delay: entryDelay, ease: [0.22, 1, 0.36, 1] }}
+      transition={reduced ? instantTransition : { duration: 0.7, delay: entryDelay, ease: [0.22, 1, 0.36, 1] }}
       style={{
         position: 'absolute',
         width: '280px',

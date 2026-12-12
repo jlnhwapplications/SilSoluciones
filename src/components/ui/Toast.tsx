@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { toastVariants } from '@/src/lib/motion'
+import { toastVariants, safeVariants } from '@/src/lib/motion'
 
 export type ToastType = 'success' | 'error' | 'info'
 
@@ -41,7 +41,7 @@ export function Toast({ id, message, type = 'info', duration = 4000, onDismiss }
       layout
       role="status"
       aria-live="polite"
-      variants={reduced ? undefined : toastVariants}
+      variants={safeVariants(toastVariants, reduced)}
       initial="hidden"
       animate="visible"
       exit="exit"
